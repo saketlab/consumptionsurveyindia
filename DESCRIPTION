@@ -1,0 +1,43 @@
+Package: consumptionsurveyindia
+Title: India NSS Household Consumption Expenditure Survey Microdata Interface 
+Version: 0.1.0
+Authors@R:
+    person("Saket", "Choudhary", , email = "saketkc@gmail.com", role = c("aut", "cre"))
+Description: Download, harmonize, and analyze India's National Sample Survey
+    (NSS) Household Consumption Expenditure Surveys from 1981 to 2025.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Imports:
+    arrow,
+    cli,
+    DBI,
+    dbplyr,
+    dplyr,
+    duckdb,
+    ggplot2,
+    rlang,
+    scales,
+    tibble,
+    tidyr
+Suggests:
+    broom,
+    DT,
+    haven,
+    indiahealthsurvey,
+    knitr,
+    mospiR,
+    nesstarR,
+    patchwork,
+    ragg,
+    readr,
+    rmarkdown,
+    sf,
+    survey,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+URL: https://github.com/saketkc/consumptionsurveyindia
+BugReports: https://github.com/saketkc/consumptionsurveyindia/issues
+Config/roxygen2/version: 8.0.0

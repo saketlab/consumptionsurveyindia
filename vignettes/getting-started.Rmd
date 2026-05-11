@@ -1,0 +1,145 @@
+---
+title: "Getting Started with consumptionsurveyindia"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting Started with consumptionsurveyindia}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 9, fig.height = 5, dpi = 150,
+  warning = FALSE, message = FALSE
+)
+```
+
+This vignette demonstrates the core functionality of the
+`consumptionsurveyindia` package: connecting to data, browsing
+available datasets and items, and running basic queries.
+
+## Connect to the data
+
+After running the data pipeline (`data-raw/download_all.R` through
+`data-raw/harmonize_consumption.R`), connect to the harmonised
+Parquet file:
+
+```{r connect}
+library(consumptionsurveyindia)
+library(dplyr)
+library(ggplot2)
+
+con <- ics_connect("~/data/consumption_parquet")
+```
+
+## What data do we have?
+
+```{r available-data}
+avail <- ics_available_data(con)
+avail |>
+  select(nss_round, round_year, era, n_records, n_items, n_states, description) |>
+  knitr::kable(
+    format.args = list(big.mark = ","),
+    caption = "Available survey rounds in the database"
+  )
+```
+
+We have **`r nrow(avail)` rounds** spanning
+`r min(avail$round_year, na.rm = TRUE)` to
+`r max(avail$round_year, na.rm = TRUE)`, with
+`r format(sum(avail$n_records), big.mark = ",")` total item-household
+observations.
+
+## Browse the item catalogue
+
+The package classifies food items into 13 groups based on the HCES
+questionnaire structure:
+
+```{r food-groups}
+ics_food_groups() |>
+  knitr::kable(caption = "Food group categories with item counts and recall periods")
+```
+
+Search for specific items:
+
+```{r search}
+ics_search_items("rice")
+ics_search_items("chicken")
+ics_search_items("oil")
+```
+
+## Query a specific item across all years
+
+Track rice expenditure from 1993 to 2024:
+
+```{r rice-trend}
+rice <- ics_query_item(con, "rice")
+rice |> knitr::kable(digits = 1, format.args = list(big.mark = ","))
+```
+
+```{r rice-plot}
+if (nrow(rice) > 0) {
+  ggplot(rice, aes(round_year, mean_value)) +
+    geom_line(linewidth = 1, colour = "#E69F00") +
+    geom_point(size = 3, colour = "#E69F00") +
+    labs(
+      title = "Rice: Mean Expenditure Across Survey Rounds",
+      x = "Survey year", y = "Weighted mean expenditure (Rs.)"
+    ) +
+    theme_minimal(base_size = 12)
+}
+```
+
+## Query by food group
+
+```{r food-group-trend}
+shares <- ics_expenditure_shares(con)
+if (nrow(shares) > 0) {
+  shares |>
+    filter(!is.na(food_group)) |>
+    group_by(food_group) |>
+    filter(n() >= 3) |>
+    ungroup() |>
+    ggplot(aes(round_year, spending_share, colour = food_group)) +
+    geom_line(linewidth = 0.8) +
+    geom_point(size = 2) +
+    scale_y_continuous(labels = scales::percent_format()) +
+    labs(
+      title = "Food Group Expenditure Shares Over Time",
+      x = "Survey year", y = "Share of total food expenditure",
+      colour = "Food group"
+    ) +
+    theme_minimal(base_size = 11) +
+    theme(legend.position = "right")
+}
+```
+
+## Query by state
+
+```{r state}
+state_exp <- ics_consumption_by_state(con,
+  round = "HCES-2022-23",
+  min_obs = 100
+)
+if (nrow(state_exp) > 0) {
+  state_exp |>
+    filter(!is.na(state_name)) |>
+    arrange(desc(mean_value)) |>
+    head(20) |>
+    ggplot(aes(reorder(state_name, mean_value), mean_value)) +
+    geom_col(fill = "#2171B5") +
+    coord_flip() +
+    labs(
+      title = "Mean Food Expenditure by State (HCES 2022-23)",
+      x = NULL, y = "Mean expenditure (Rs.)"
+    ) +
+    theme_minimal(base_size = 11)
+}
+```
+
+## Cleanup
+
+```{r disconnect}
+ics_disconnect(con)
+```

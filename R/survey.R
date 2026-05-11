@@ -1,0 +1,52 @@
+# Survey design wrapper for NSS complex sampling
+
+#' Create survey design object
+#'
+#' Construct a [survey::svydesign()] object from consumption data,
+#' accounting for the NSS multi-stage stratified sampling design.
+#' Survey weight columns vary by round; this function uses sensible
+#' defaults that work for most rounds.
+#'
+#' @param df A data frame (collected, not lazy) with weight, PSU,
+#'   and stratum columns.
+#' @param weight_col Name of the weight column. Default `"weight"`.
+#' @param psu_col Name of the PSU (first-stage unit) column. Default `"fsu"`.
+#' @param strata_col Name of the stratum column. Default `"strm"`.
+#' @return A `survey.design` object.
+#' @export
+#' @examples
+#' \dontrun{
+#' con <- ics_connect("~/data/consumption")
+#' df <- ics_table(con, "consumption") |>
+#'   dplyr::filter(nss_round == "HCES-2022-23") |>
+#'   dplyr::collect()
+#' des <- ics_svydesign(df)
+#' survey::svymean(~value, des, na.rm = TRUE)
+#' }
+ics_svydesign <- function(df,
+                          weight_col = "weight",
+                          psu_col = "fsu",
+                          strata_col = "strm") {
+  if (!requireNamespace("survey", quietly = TRUE)) {
+    cli::cli_abort("Package {.pkg survey} is required. Install with {.code install.packages('survey')}.")
+  }
+
+  .check_columns(df, c(weight_col, psu_col, strata_col), "survey data")
+
+  # Handle lonely PSUs (strata with single PSU)
+  if (is.null(getOption("survey.lonely.psu"))) {
+    options(survey.lonely.psu = "adjust")
+  }
+
+  wt_formula <- stats::as.formula(paste0("~", weight_col))
+  psu_formula <- stats::as.formula(paste0("~", psu_col))
+  strata_formula <- stats::as.formula(paste0("~", strata_col))
+
+  survey::svydesign(
+    ids     = psu_formula,
+    strata  = strata_formula,
+    weights = wt_formula,
+    data    = df,
+    nest    = TRUE
+  )
+}
