@@ -6,7 +6,7 @@
 \alias{consumptionsurveyindia-package}
 \title{consumptionsurveyindia: India NSS Household Consumption Expenditure Survey Microdata Interface}
 \description{
-Download, harmonize, and analyze India's National Sample Survey (NSS) Household Consumption Expenditure Surveys from 1981 to 2025. Provides a two-stage ETL pipeline that downloads unit-level microdata from MOSPI (microdata.gov.in) via mospiR, parses Nesstar binary and fixed-width formats via nesstarR, and stores harmonized data in DuckDB and Parquet. Includes food item concordance tables across survey rounds, survey-weighted analysis functions, and cross-survey linkage with NSS health data from the indiahealthsurvey package.
+Download, harmonize, and analyze India's National Sample Survey (NSS) Household Consumption Expenditure Surveys from 1981 to 2025.
 }
 \seealso{
 Useful links:

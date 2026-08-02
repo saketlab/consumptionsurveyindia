@@ -238,6 +238,8 @@ if (nrow(rice_by_state) > 0) {
 
 ## Era Comparison: Pre-2022 vs Post-2022
 
+**Important:** The 2022-23 round introduced a three-visit survey design that is not directly comparable to earlier single-visit rounds. The apparent shift in expenditure shares may partly reflect this methodological change rather than actual consumption trends.
+
 The HCES 2022-23 introduced a fundamentally different survey methodology
 (three-visit design). While direct comparison with earlier rounds requires
 caution, we can compare the broad patterns.

@@ -44,7 +44,7 @@ ICS_STATE_CODES <- c(
   "35" = "Andaman & Nicobar Islands",
   "36" = "Telangana",
   "37" = "Ladakh",
-  "38" = "Dadra & Nagar Haveli and Daman & Diu"
+  "38" = "Dadra & Nagar Haveli & Daman & Diu"
 )
 
 #' Group by state
@@ -244,9 +244,12 @@ ics_district_summary <- function() {
 .normalize_state_name <- function(x) {
   x <- trimws(x)
   # Common variations
-  x <- gsub("Andaman & Nicobar Islands", "A & N Islands", x)
-  x <- gsub("Andaman and Nicobar Islands", "A & N Islands", x)
-  x <- gsub("Dadra & Nagar Haveli and Daman & Diu", "Dadra & Nagar Haveli And Daman & Diu", x)
+  x <- gsub("Andaman and Nicobar Islands", "Andaman & Nicobar Islands", x)
+  x <- gsub("A & N Islands", "Andaman & Nicobar Islands", x)
+  x <- gsub("A&N Islands", "Andaman & Nicobar Islands", x)
+  x <- gsub("Dadra & Nagar Haveli and Daman & Diu", "Dadra & Nagar Haveli & Daman & Diu", x)
+  x <- gsub("Dadra and Nagar Haveli and Daman and Diu", "Dadra & Nagar Haveli & Daman & Diu", x)
+  x <- gsub("Dadra & Nagar Haveli And Daman & Diu", "Dadra & Nagar Haveli & Daman & Diu", x)
   x <- gsub("Orissa", "Odisha", x)
   x <- gsub("Pondicherry", "Puducherry", x)
   x <- gsub("Uttaranchal", "Uttarakhand", x)

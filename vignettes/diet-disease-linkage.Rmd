@@ -158,11 +158,15 @@ ggplot(cor_df, aes(x = disease, y = food_group, fill = correlation)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
+These are Pearson correlations across ~30 states with no multiple-testing correction. With 91 pairwise correlations, several will appear substantial by chance alone. Correlations should be treated as exploratory, not confirmatory.
+
 ## Step 6: Cereals + Oil + Processed Foods → NCD Burden
 
 The literature suggests three dietary risk factors for non-communicable
 diseases: high cereal/refined carbohydrate intake, high edible oil
 consumption, and rising processed food spending.
+
+**Caveat:** The NCD risk score weights (0.4 Cereals + 0.4 Oil + 0.2 Processed foods) are illustrative and not derived from epidemiological evidence or statistical modeling. Higher cereal expenditure share may simply reflect lower household income (Engel's law) rather than dietary risk. This composite should not be interpreted as a validated health risk index.
 
 ```{r ncd-risk-scatter}
 if (all(c("share_Cereals", "share_Edible Oil") %in% names(linked))) {
