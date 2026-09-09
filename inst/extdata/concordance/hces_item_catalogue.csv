@@ -1,0 +1,190 @@
+"item_code","item_name","category","section","recall_days"
+"001","Coarse grains (PDS)","Cereals",5.1,30
+"002","Coarse grains (other sources)","Cereals",5.1,30
+"055","Jowar & products (PDS)","Cereals",5.1,30
+"056","Bajra & products (PDS)","Cereals",5.1,30
+"057","Maize & products (PDS)","Cereals",5.1,30
+"058","Barley & products (PDS)","Cereals",5.1,30
+"059","Ragi & products (PDS)","Cereals",5.1,30
+"060","Small millets & products (PDS)","Cereals",5.1,30
+"061","Rice (free/PMGKAY)","Cereals",5.1,30
+"062","Wheat/atta (free/PMGKAY)","Cereals",5.1,30
+"063","Jowar & products (free)","Cereals",5.1,30
+"064","Bajra & products (free)","Cereals",5.1,30
+"065","Maize & products (free)","Cereals",5.1,30
+"066","Barley & products (free)","Cereals",5.1,30
+"067","Ragi & products (free)","Cereals",5.1,30
+"068","Small millets & products (free)","Cereals",5.1,30
+"101","Rice (PDS)","Cereals",5.1,30
+"102","Rice (other sources)","Cereals",5.1,30
+"103","Chira (flattened rice)","Cereals",5.1,30
+"104",NA,"Cereals",5.1,30
+"105","Muri (puffed rice)","Cereals",5.1,30
+"106","Other rice products","Cereals",5.1,30
+"107","Wheat/atta (PDS)","Cereals",5.1,30
+"108","Wheat/atta (other sources)","Cereals",5.1,30
+"109",NA,"Cereals",5.1,30
+"110","Maida","Cereals",5.1,30
+"111","Suji/rawa","Cereals",5.1,30
+"112","Vermicelli (sewai)","Cereals",5.1,30
+"114","Other wheat products","Cereals",5.1,30
+"115","Jowar & products (other)","Cereals",5.1,30
+"116","Bajra & products (other)","Cereals",5.1,30
+"117","Maize & products (other)","Cereals",5.1,30
+"118","Barley & products (other)","Cereals",5.1,30
+"119",NA,"Cereals",5.1,30
+"120","Small millets & products (other)","Cereals",5.1,30
+"121","Ragi & products (other)","Cereals",5.1,30
+"122","Other cereals & products","Cereals",5.1,30
+"129","Cereals: sub-total","Cereals",5.1,30
+"139","Cereal substitutes (tapioca, etc.)","Cereals",5.1,30
+"070","Coarse grains (free/PMGKAY)","Pulses",5.2,30
+"071","Pulses (free/PMGKAY)","Pulses",5.2,30
+"072","Gram (free/PMGKAY)","Pulses",5.2,30
+"140","Arhar/tur (pigeon pea)","Pulses",5.2,30
+"141","Gram: split (chana dal)","Pulses",5.2,30
+"142","Gram: whole (kabuli chana)","Pulses",5.2,30
+"143","Moong (green gram)","Pulses",5.2,30
+"144","Masur (red lentil)","Pulses",5.2,30
+"145","Urd (black gram)","Pulses",5.2,30
+"146","Peas/chickpeas","Pulses",5.2,30
+"148","Other pulses (khesari, etc.)","Pulses",5.2,30
+"150","Besan/gram products","Pulses",5.2,30
+"152","Other pulse products (soya chunks, etc.)","Pulses",5.2,30
+"158","Pulses (PDS)","Pulses",5.2,30
+"159","Pulses & pulse products: sub-total","Pulses",5.2,30
+"073","Salt (free/PMGKAY)","Sugar & Salt",5.3,30
+"074","Sugar (free/PMGKAY)","Sugar & Salt",5.3,30
+"170","Salt (other sources)","Sugar & Salt",5.3,30
+"171","Sugar (PDS)","Sugar & Salt",5.3,30
+"172","Sugar (other sources)","Sugar & Salt",5.3,30
+"173","Jaggery (gur)","Sugar & Salt",5.3,30
+"174","Candy/misri","Sugar & Salt",5.3,30
+"175","Honey","Sugar & Salt",5.3,30
+"178","Salt (PDS)","Sugar & Salt",5.3,30
+"179","Salt & sugar: sub-total","Sugar & Salt",5.3,30
+"003","Paneer","Milk & Milk Products",6.1,7
+"004","Prepared sweets (mithai)","Milk & Milk Products",6.1,7
+"005","Cheese","Milk & Milk Products",6.1,7
+"006","Lassi","Milk & Milk Products",6.1,7
+"007","Butter milk","Milk & Milk Products",6.1,7
+"092","Other milk products","Milk & Milk Products",6.1,7
+"160","Milk: liquid (litre)","Milk & Milk Products",6.1,7
+"162","Milk: condensed/powder","Milk & Milk Products",6.1,7
+"163","Curd/yogurt","Milk & Milk Products",6.1,7
+"164","Ghee","Milk & Milk Products",6.1,7
+"165","Butter","Milk & Milk Products",6.1,7
+"166","Ice-cream","Milk & Milk Products",6.1,7
+"167","Other milk products (others)","Milk & Milk Products",6.1,7
+"169","Milk & milk products: sub-total","Milk & Milk Products",6.1,7
+"200","Potato","Vegetables",6.2,7
+"201","Onion","Vegetables",6.2,7
+"202","Tomato","Vegetables",6.2,7
+"203","Brinjal","Vegetables",6.2,7
+"204","Radish","Vegetables",6.2,7
+"205","Carrot","Vegetables",6.2,7
+"206","Palak/leafy vegetables","Vegetables",6.2,7
+"207","Green chillies","Vegetables",6.2,7
+"208","Lady's finger (okra)","Vegetables",6.2,7
+"210","Parwal/patal/kundru","Vegetables",6.2,7
+"211","Cauliflower","Vegetables",6.2,7
+"212","Cabbage","Vegetables",6.2,7
+"213","Gourd/pumpkin","Vegetables",6.2,7
+"214","Peas","Vegetables",6.2,7
+"215","Beans/barbati","Vegetables",6.2,7
+"216","Lemon (no.)","Vegetables",6.2,7
+"217","Other vegetables","Vegetables",6.2,7
+"219","Vegetables: sub-total","Vegetables",6.2,7
+"093","Other fresh fruits","Fruits (Fresh)",6.3,7
+"220","Banana (no.)","Fruits (Fresh)",6.3,7
+"221","Jackfruit","Fruits (Fresh)",6.3,7
+"222","Watermelon","Fruits (Fresh)",6.3,7
+"223","Pineapple (no.)","Fruits (Fresh)",6.3,7
+"224","Coconut (no.)","Fruits (Fresh)",6.3,7
+"225","Green coconut (no.)","Fruits (Fresh)",6.3,7
+"226","Guava","Fruits (Fresh)",6.3,7
+"227","Singara (water chestnut)","Fruits (Fresh)",6.3,7
+"228","Orange/sweet lime (no.)","Fruits (Fresh)",6.3,7
+"230","Papaya","Fruits (Fresh)",6.3,7
+"231","Mango","Fruits (Fresh)",6.3,7
+"232","Kharbooza (muskmelon)","Fruits (Fresh)",6.3,7
+"233","Pears/nashpati","Fruits (Fresh)",6.3,7
+"234","Berries","Fruits (Fresh)",6.3,7
+"235","Litchi","Fruits (Fresh)",6.3,7
+"236","Apple","Fruits (Fresh)",6.3,7
+"237","Grapes","Fruits (Fresh)",6.3,7
+"238","Other fresh fruits (others)","Fruits (Fresh)",6.3,7
+"239","Fruits (fresh): sub-total","Fruits (Fresh)",6.3,7
+"008","Apricot","Fruits (Dry)",6.4,7
+"010","Dry fig (anjeer)","Fruits (Dry)",6.4,7
+"094","Other dry fruits","Fruits (Dry)",6.4,7
+"240","Coconut: copra","Fruits (Dry)",6.4,7
+"241","Groundnut","Fruits (Dry)",6.4,7
+"242","Dates","Fruits (Dry)",6.4,7
+"243","Cashew nut","Fruits (Dry)",6.4,7
+"245","Other nuts (almond, pistachio, walnut, hazelnut)","Fruits (Dry)",6.4,7
+"246","Raisin/kishmish/monacca","Fruits (Dry)",6.4,7
+"247","Other dry fruits (others)","Fruits (Dry)",6.4,7
+"249","Fruits (dry): sub-total","Fruits (Dry)",6.4,7
+"190","Eggs (no.)","Egg, Fish & Meat",6.5,7
+"191","Fish/prawn","Egg, Fish & Meat",6.5,7
+"192","Goat meat/mutton","Egg, Fish & Meat",6.5,7
+"193","Beef/buffalo meat","Egg, Fish & Meat",6.5,7
+"194","Pork","Egg, Fish & Meat",6.5,7
+"195","Chicken","Egg, Fish & Meat",6.5,7
+"196","Others (birds, crab, oyster, etc.)","Egg, Fish & Meat",6.5,7
+"199","Egg, fish & meat: sub-total","Egg, Fish & Meat",6.5,7
+"075","Edible oil (free/PMGKAY)","Edible Oil",6.6,7
+"095","Edible oil: others","Edible Oil",6.6,7
+"180","Vanaspati/margarine","Edible Oil",6.6,7
+"181","Mustard oil","Edible Oil",6.6,7
+"182","Groundnut oil","Edible Oil",6.6,7
+"183","Coconut oil","Edible Oil",6.6,7
+"184","Refined oil (sunflower/soyabean/palm/vegetable)","Edible Oil",6.6,7
+"185","Other edible oil","Edible Oil",6.6,7
+"188","Edible oil (PDS)","Edible Oil",6.6,7
+"189","Edible oil: sub-total","Edible Oil",6.6,7
+"250","Ginger","Spices",6.7,7
+"251","Garlic","Spices",6.7,7
+"252","Cumin (jeera)","Spices",6.7,7
+"253","Coriander (dhania)","Spices",6.7,7
+"254","Turmeric","Spices",6.7,7
+"255","Black pepper","Spices",6.7,7
+"256","Dry chillies","Spices",6.7,7
+"257","Tamarind","Spices",6.7,7
+"258","Curry powder","Spices",6.7,7
+"260","Oilseeds","Spices",6.7,7
+"261","Other spices","Spices",6.7,7
+"263","Poppy seeds","Spices",6.7,7
+"269","Spices: sub-total","Spices",6.7,7
+"011","Soda drinks (litre)","Beverages",6.8,7
+"270","Tea: cups (no.)","Beverages",6.8,7
+"271","Tea: leaf","Beverages",6.8,7
+"272","Coffee: cups (no.)","Beverages",6.8,7
+"273","Coffee: powder","Beverages",6.8,7
+"274","Mineral water (litre)","Beverages",6.8,7
+"275","Other cold beverages (bottled/canned, litre)","Beverages",6.8,7
+"276","Fruit juice/shake/sugarcane juice (litre)","Beverages",6.8,7
+"278","Other beverages (cocoa, health drinks, etc.)","Beverages",6.8,7
+"279","Beverages: sub-total","Beverages",6.8,7
+"076","Cooked meals purchased at subsidized rate (no.)","Served Processed Food",7.1,7
+"280","Cooked meals purchased (no.)","Served Processed Food",7.1,7
+"281","Cooked meals received free at workplace (no.)","Served Processed Food",7.1,7
+"282","Cooked meals received as assistance (no.)","Served Processed Food",7.1,7
+"283","Cooked snacks purchased (samosa, idli, dosa, etc.)","Served Processed Food",7.1,7
+"284","Other served processed food (chaat, golgappa, etc.)","Served Processed Food",7.1,7
+"289","Served processed food: sub-total","Served Processed Food",7.1,7
+"012","Breakfast cereals (oats, cornflakes, muesli)","Packaged Processed Food",7.2,7
+"013","Biscuits","Packaged Processed Food",7.2,7
+"014","Health supplements (protein powder, chawanprash)","Packaged Processed Food",7.2,7
+"015","Noodles (cup/rice noodles)","Packaged Processed Food",7.2,7
+"113","Bread (bakery)","Packaged Processed Food",7.2,7
+"161","Baby food","Packaged Processed Food",7.2,7
+"290","Cake/pastry","Packaged Processed Food",7.2,7
+"291","Chocolates","Packaged Processed Food",7.2,7
+"292","Papad/bhujia/namkeen/mixture","Packaged Processed Food",7.2,7
+"293","Chips/nachos/puffs/wafers","Packaged Processed Food",7.2,7
+"294","Pickles","Packaged Processed Food",7.2,7
+"295","Sauce/jam/jelly/mayonnaise","Packaged Processed Food",7.2,7
+"296","Other packaged processed food","Packaged Processed Food",7.2,7
+"299","Packaged processed food: sub-total","Packaged Processed Food",7.2,7
