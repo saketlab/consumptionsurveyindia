@@ -13,19 +13,22 @@ For district-level: must have \code{state_name} and \code{district_name}.}
 \item{level}{One of \code{"state"} or \code{"district"}.}
 }
 \value{
-An \code{sf} object with geometry column attached.
+An \code{sf} object with geometry column attached, or \code{NULL} if the
+boundaries cannot be downloaded.
 }
 \description{
 Join LGD boundary geometry to a data frame containing state or
 district-level summary data. Handles state name normalisation
-(e.g., "A & N Islands" ↔ "Andaman & Nicobar Islands").
+(e.g., "A & N Islands" to "Andaman & Nicobar Islands").
 }
 \examples{
-\dontrun{
-state_data <- data.frame(
-  state_name = c("Kerala", "Tamil Nadu"),
-  mean_exp = c(500, 400)
-)
-ics_attach_geometry(state_data, "state")
+\donttest{
+if (requireNamespace("sf", quietly = TRUE)) {
+  state_data <- data.frame(
+    state_name = c("Kerala", "Tamil Nadu"),
+    mean_exp = c(500, 400)
+  )
+  ics_attach_geometry(state_data, "state")
+}
 }
 }

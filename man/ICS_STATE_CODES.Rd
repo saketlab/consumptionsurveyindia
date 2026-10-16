@@ -3,6 +3,9 @@
 \name{ICS_STATE_CODES}
 \alias{ICS_STATE_CODES}
 \title{NSS state code mapping}
+\format{
+A named character vector; names are state codes.
+}
 \usage{
 ICS_STATE_CODES
 }
@@ -10,4 +13,7 @@ ICS_STATE_CODES
 Named character vector mapping 2-digit NSS state codes to state names.
 Covers all states and union territories as of 2024. Codes follow
 the NSS coding scheme used across consumer expenditure surveys.
+}
+\examples{
+ICS_STATE_CODES[c("27", "32")]
 }

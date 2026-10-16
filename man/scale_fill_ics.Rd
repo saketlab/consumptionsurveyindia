@@ -15,3 +15,10 @@ A ggplot2 scale.
 \description{
 Manual fill scale for food groups
 }
+\examples{
+library(ggplot2)
+df <- data.frame(group = c("Cereals", "Pulses"), share = c(0.6, 0.4))
+ggplot(df, aes(group, share, fill = group)) +
+  geom_col() +
+  scale_fill_ics()
+}

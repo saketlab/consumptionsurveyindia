@@ -27,3 +27,9 @@ column names.
 \details{
 This is Stage 2 of the two-stage ETL pipeline.
 }
+\examples{
+\dontrun{
+# Needs raw Parquet files written by ics_build()
+ics_harmonize("path/to/consumption_parquet", rounds = "68th")
+}
+}

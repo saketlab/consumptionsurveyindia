@@ -15,3 +15,7 @@ Invisibly returns \code{NULL}.
 \description{
 Close a DuckDB connection opened by \code{\link[=ics_connect]{ics_connect()}}.
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_disconnect(con)
+}

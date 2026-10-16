@@ -20,3 +20,6 @@ Load the per-round food item concordance. For HCES 2022-23 and
 rounds, concordance tables map round-specific codes to the
 harmonized HCES scheme.
 }
+\examples{
+ics_food_concordance(era = "post2022")
+}

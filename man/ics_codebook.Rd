@@ -22,3 +22,11 @@ A tibble with columns: \code{table}, \code{variable}, \code{variable_label},
 Query the labels database for all variables and their value labels,
 formatted as a browsable reference.
 }
+\examples{
+\dontrun{
+# Requires labels.duckdb, written by ics_build()
+con <- ics_connect("path/to/consumption_parquet")
+ics_codebook(con, browse = FALSE)
+ics_disconnect(con)
+}
+}

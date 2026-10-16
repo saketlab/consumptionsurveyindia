@@ -22,9 +22,7 @@ Open an in-memory DuckDB connection, register all Parquet files in
 lazy-evaluated via dplyr; call \code{\link[dplyr:collect]{dplyr::collect()}} to materialise.
 }
 \examples{
-\dontrun{
-con <- ics_connect("~/data/consumption")
+con <- ics_connect(ics_example_dir())
 ics_tables(con)
 ics_disconnect(con)
-}
 }

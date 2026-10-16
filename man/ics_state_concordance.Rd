@@ -15,3 +15,6 @@ A tibble.
 \description{
 Get state code concordance table
 }
+\examples{
+ics_state_concordance()
+}

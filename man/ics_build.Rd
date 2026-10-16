@@ -7,7 +7,7 @@
 ics_build(
   round,
   raw_dir = NULL,
-  output_dir = file.path("~", "data", "consumption"),
+  output_dir,
   api_key = NULL,
   compression = "zstd"
 )
@@ -35,4 +35,10 @@ Download unit-level microdata from microdata.gov.in via mospiR,
 parse Nesstar binary or fixed-width files via nesstarR, and write
 raw Parquet files. This is Stage 1 of the two-stage ETL; run
 \code{\link[=ics_harmonize]{ics_harmonize()}} afterwards to apply concordance tables.
+}
+\examples{
+\dontrun{
+# Downloads several hundred MB and needs a MOSPI API key
+ics_build("68th", output_dir = tempfile("ics_"))
+}
 }

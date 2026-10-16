@@ -14,7 +14,9 @@ and stratum columns.}
 
 \item{psu_col}{Name of the PSU (first-stage unit) column. Default \code{"fsu"}.}
 
-\item{strata_col}{Name of the stratum column. Default \code{"strm"}.}
+\item{strata_col}{Name of the stratum column. Default \code{"strm"}.
+Strata with a single PSU are common in NSS data. Set
+\code{options(survey.lonely.psu = "adjust")} before estimating if needed.}
 }
 \value{
 A \code{survey.design} object.
@@ -26,12 +28,14 @@ Survey weight columns vary by round; this function uses sensible
 defaults that work for most rounds.
 }
 \examples{
-\dontrun{
-con <- ics_connect("~/data/consumption")
-df <- ics_table(con, "consumption") |>
-  dplyr::filter(nss_round == "HCES-2022-23") |>
-  dplyr::collect()
-des <- ics_svydesign(df)
-survey::svymean(~value, des, na.rm = TRUE)
+if (requireNamespace("survey", quietly = TRUE)) {
+  df <- data.frame(
+    value = c(120, 80, 95, 150, 60, 110),
+    weight = c(1.2, 0.8, 1.0, 1.5, 0.9, 1.1),
+    fsu = c(1, 1, 2, 2, 3, 4),
+    strm = c(1, 1, 1, 1, 2, 2)
+  )
+  des <- ics_svydesign(df)
+  survey::svymean(~value, des)
 }
 }

@@ -10,9 +10,17 @@ ics_get_boundaries(level = c("state", "district"))
 \item{level}{One of \code{"state"} or \code{"district"}.}
 }
 \value{
-An \code{sf} object with state_name, district_name, and geometry.
+An \code{sf} object with state_name, district_name, and geometry, or
+\code{NULL} (with a message) if the boundaries cannot be downloaded.
 }
 \description{
 Download and cache state or district boundaries from bharatviz.org.
 Uses the Local Government Directory (LGD) boundaries.
+}
+\examples{
+\donttest{
+if (requireNamespace("sf", quietly = TRUE)) {
+  states <- ics_get_boundaries("state")
+}
+}
 }

@@ -15,8 +15,19 @@ to map.}
 \item{title}{Plot title.}
 }
 \value{
-A ggplot2 object (requires sf package).
+A ggplot2 object (requires sf package), or \code{NULL} if the
+boundaries cannot be downloaded.
 }
 \description{
 Choropleth map of a consumption variable by state.
+}
+\examples{
+\donttest{
+if (requireNamespace("sf", quietly = TRUE)) {
+  con <- ics_connect(ics_example_dir())
+  by_state <- ics_consumption_by_state(con, round = "HCES-2022-23", min_obs = 1)
+  ics_plot_map(by_state, "mean_value")
+  ics_disconnect(con)
+}
+}
 }

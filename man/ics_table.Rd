@@ -18,3 +18,10 @@ A lazy \code{tbl_dbi}.
 Return a lazy \code{tbl_dbi} reference to a registered Parquet table.
 Use \code{\link[dplyr:collect]{dplyr::collect()}} to materialise the query.
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_table(con, "consumption") |>
+  dplyr::count(nss_round) |>
+  dplyr::collect()
+ics_disconnect(con)
+}

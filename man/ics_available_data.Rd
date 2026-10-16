@@ -15,3 +15,8 @@ A tibble summarising each round.
 \description{
 List available datasets in the consumption database
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_available_data(con)
+ics_disconnect(con)
+}

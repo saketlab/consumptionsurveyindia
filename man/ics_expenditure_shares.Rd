@@ -17,3 +17,8 @@ A tibble with food group expenditure shares per round.
 \description{
 Expenditure shares summary
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_expenditure_shares(con)
+ics_disconnect(con)
+}

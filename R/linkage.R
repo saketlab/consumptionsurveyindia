@@ -12,7 +12,7 @@
 #' @param con A DBI connection from [ics_connect()].
 #' @param health_df A data frame with columns `state_name` and at least
 #'   one numeric disease expenditure column. Typically from
-#'   `indiahealthsurvey::ihs_state_summary()`.
+#'   the companion 'indiahealthsurvey' package.
 #' @param disease Column name in `health_df` containing the disease cost
 #'   to correlate against. Default `"mean_exp"`.
 #' @param round Consumption survey round. Default `"HCES-2022-23"`.
@@ -24,16 +24,13 @@
 #'   `correlation`, `n_states`, sorted by absolute correlation.
 #' @export
 #' @examples
-#' \dontrun{
-#' library(indiahealthsurvey)
-#' hcon <- ihs_connect("~/data/nss_health")
-#' cvd <- ihs_state_summary(hcon, "hospitalization", by_disease = TRUE) |>
-#'   dplyr::filter(disease_category == "Cardiovascular")
-#' ihs_disconnect(hcon)
-#'
-#' con <- ics_connect("~/data/consumption_parquet")
-#' ics_correlate_food_disease(con, cvd)
-#' }
+#' con <- ics_connect(ics_example_dir())
+#' # Toy health data: one value per state in the sample
+#' states <- unique(ics_consumption_by_state(con, round = "HCES-2022-23", min_obs = 1)$state_name)
+#' set.seed(1)
+#' health <- data.frame(state_name = states, mean_exp = runif(length(states)))
+#' ics_correlate_food_disease(con, health, level = "item", min_states = 5)
+#' ics_disconnect(con)
 ics_correlate_food_disease <- function(con,
                                        health_df,
                                        disease = "mean_exp",
@@ -151,6 +148,12 @@ ics_correlate_food_disease <- function(con,
 #' @param consumption_round Optional consumption round.
 #' @return A tibble with both consumption shares and health columns.
 #' @export
+#' @examples
+#' con <- ics_connect(ics_example_dir())
+#' states <- ics_consumption_by_state(con, round = "HCES-2022-23", min_obs = 1)$state_name
+#' health <- data.frame(state_name = unique(states), mean_exp = seq_along(unique(states)))
+#' ics_link_health(con, health)
+#' ics_disconnect(con)
 ics_link_health <- function(con,
                             health_df,
                             consumption_round = "HCES-2022-23") {

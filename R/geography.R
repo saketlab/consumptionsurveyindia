@@ -6,7 +6,10 @@
 #' Covers all states and union territories as of 2024. Codes follow
 #' the NSS coding scheme used across consumer expenditure surveys.
 #'
+#' @format A named character vector; names are state codes.
 #' @export
+#' @examples
+#' ICS_STATE_CODES[c("27", "32")]
 ICS_STATE_CODES <- c(
   "1"  = "Jammu & Kashmir",
   "2"  = "Himachal Pradesh",
@@ -54,6 +57,13 @@ ICS_STATE_CODES <- c(
 #' @param tbl A `tbl_dbi` or data frame with a `state` column.
 #' @return The input with `state` added to grouping.
 #' @export
+#' @examples
+#' con <- ics_connect(ics_example_dir())
+#' ics_table(con, "consumption") |>
+#'   ics_by_state() |>
+#'   dplyr::summarise(n = dplyr::n()) |>
+#'   dplyr::collect()
+#' ics_disconnect(con)
 ics_by_state <- function(tbl) {
   dplyr::group_by(tbl, .data$state, .add = TRUE)
 }
@@ -65,6 +75,14 @@ ics_by_state <- function(tbl) {
 #' @param tbl A `tbl_dbi` or data frame with `state` and `district` columns.
 #' @return The input with `state` and `district` added to grouping.
 #' @export
+#' @examples
+#' con <- ics_connect(ics_example_dir())
+#' ics_table(con, "consumption") |>
+#'   dplyr::filter(nss_round == "HCES-2022-23") |>
+#'   ics_by_district() |>
+#'   dplyr::summarise(n = dplyr::n()) |>
+#'   dplyr::collect()
+#' ics_disconnect(con)
 ics_by_district <- function(tbl) {
   dplyr::group_by(tbl, .data$state, .data$district, .add = TRUE)
 }
@@ -75,8 +93,15 @@ ics_by_district <- function(tbl) {
 #' Uses the Local Government Directory (LGD) boundaries.
 #'
 #' @param level One of `"state"` or `"district"`.
-#' @return An `sf` object with state_name, district_name, and geometry.
+#' @return An `sf` object with state_name, district_name, and geometry, or
+#'   `NULL` (with a message) if the boundaries cannot be downloaded.
 #' @export
+#' @examples
+#' \donttest{
+#' if (requireNamespace("sf", quietly = TRUE)) {
+#'   states <- ics_get_boundaries("state")
+#' }
+#' }
 ics_get_boundaries <- function(level = c("state", "district")) {
   level <- match.arg(level)
 
@@ -93,7 +118,20 @@ ics_get_boundaries <- function(level = c("state", "district")) {
   cache_key <- paste0("geo_", level)
   if (is.null(.geo_cache[[cache_key]])) {
     cli::cli_inform("Downloading {level} boundaries from bharatviz.org...")
-    .geo_cache[[cache_key]] <- sf::st_read(geojson_url, quiet = TRUE)
+    geo <- tryCatch(
+      suppressWarnings(sf::st_read(geojson_url, quiet = TRUE)),
+      error = function(e) {
+        cli::cli_inform(c(
+          "!" = "Could not download boundaries from {.url {geojson_url}}.",
+          "x" = conditionMessage(e)
+        ))
+        NULL
+      }
+    )
+    if (is.null(geo)) {
+      return(NULL)
+    }
+    .geo_cache[[cache_key]] <- geo
   }
   .geo_cache[[cache_key]]
 }
@@ -102,24 +140,30 @@ ics_get_boundaries <- function(level = c("state", "district")) {
 #'
 #' Join LGD boundary geometry to a data frame containing state or
 #' district-level summary data. Handles state name normalisation
-#' (e.g., "A & N Islands" ↔ "Andaman & Nicobar Islands").
+#' (e.g., "A & N Islands" to "Andaman & Nicobar Islands").
 #'
 #' @param df A data frame. For state-level: must have `state_name`.
 #'   For district-level: must have `state_name` and `district_name`.
 #' @param level One of `"state"` or `"district"`.
-#' @return An `sf` object with geometry column attached.
+#' @return An `sf` object with geometry column attached, or `NULL` if the
+#'   boundaries cannot be downloaded.
 #' @export
 #' @examples
-#' \dontrun{
-#' state_data <- data.frame(
-#'   state_name = c("Kerala", "Tamil Nadu"),
-#'   mean_exp = c(500, 400)
-#' )
-#' ics_attach_geometry(state_data, "state")
+#' \donttest{
+#' if (requireNamespace("sf", quietly = TRUE)) {
+#'   state_data <- data.frame(
+#'     state_name = c("Kerala", "Tamil Nadu"),
+#'     mean_exp = c(500, 400)
+#'   )
+#'   ics_attach_geometry(state_data, "state")
+#' }
 #' }
 ics_attach_geometry <- function(df, level = c("state", "district")) {
   level <- match.arg(level)
   geo <- ics_get_boundaries(level)
+  if (is.null(geo)) {
+    return(NULL)
+  }
 
   # Normalise state names for joining
   df$state_name <- .normalize_state_name(df$state_name)
@@ -149,12 +193,10 @@ ics_attach_geometry <- function(df, level = c("state", "district")) {
 #'   `state_name`, `district`, `district_name`.
 #' @export
 #' @examples
-#' \dontrun{
 #' # Districts in HCES 2022-23
 #' ics_districts("HCES-2022-23")
 #' # All rounds
 #' ics_districts()
-#' }
 ics_districts <- function(round = NULL) {
   # Load district codes per round
   codes_path <- system.file("extdata", "concordance", "district_codes_by_round.csv",
@@ -198,6 +240,8 @@ ics_districts <- function(round = NULL) {
 #'
 #' @return A tibble with per-round district statistics.
 #' @export
+#' @examples
+#' ics_district_summary()
 ics_district_summary <- function() {
   codes_path <- system.file("extdata", "concordance", "district_codes_by_round.csv",
     package = "consumptionsurveyindia"

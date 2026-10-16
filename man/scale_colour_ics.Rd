@@ -15,3 +15,14 @@ A ggplot2 scale.
 \description{
 Manual colour scale for food groups
 }
+\examples{
+library(ggplot2)
+df <- data.frame(
+  year = c(2012, 2023, 2012, 2023),
+  group = rep(c("Rural", "Urban"), each = 2),
+  v = 1:4
+)
+ggplot(df, aes(year, v, colour = group)) +
+  geom_line() +
+  scale_colour_ics()
+}

@@ -19,10 +19,8 @@ Returns all districts present in a given survey round, with state
 names and district names (where available from the DDI XML metadata).
 }
 \examples{
-\dontrun{
 # Districts in HCES 2022-23
 ics_districts("HCES-2022-23")
 # All rounds
 ics_districts()
-}
 }

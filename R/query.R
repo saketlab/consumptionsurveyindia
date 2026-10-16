@@ -8,6 +8,10 @@
 #' @param con A DBI connection from [ics_connect()].
 #' @return A tibble summarising each round.
 #' @export
+#' @examples
+#' con <- ics_connect(ics_example_dir())
+#' ics_available_data(con)
+#' ics_disconnect(con)
 ics_available_data <- function(con) {
   .check_con(con)
 
@@ -41,30 +45,34 @@ ics_available_data <- function(con) {
 #' @param food_group Optional filter to a specific food group.
 #' @return A tibble with item_code, food_group, n_rounds, rounds.
 #' @export
+#' @examples
+#' con <- ics_connect(ics_example_dir())
+#' ics_available_items(con, food_group = "Cereals")
+#' ics_disconnect(con)
 ics_available_items <- function(con, food_group = NULL) {
   .check_con(con)
   .ensure_catalogue_table(con)
 
-  where <- "WHERE c.food_group IS NOT NULL"
+  where <- "WHERE c.category IS NOT NULL"
   if (!is.null(food_group)) {
     # Parameterized via string interpolation (safe: food_group is package-internal)
     fg_escaped <- gsub("'", "''", food_group)
     where <- paste0(where, sprintf(
-      " AND c.food_group IN ('%s')",
+      " AND c.category IN ('%s')",
       paste(fg_escaped, collapse = "','")
     ))
   }
 
   sql <- sprintf("
-    SELECT c.item_code, c.food_group,
+    SELECT c.item_code, c.category AS food_group,
            COUNT(DISTINCT t.nss_round) AS n_rounds,
            COUNT(*) AS n_records,
            STRING_AGG(DISTINCT t.nss_round, ', ' ORDER BY t.nss_round) AS rounds
     FROM consumption t
     LEFT JOIN item_catalogue c ON c.item_code = t.item_code
     %s
-    GROUP BY c.item_code, c.food_group
-    ORDER BY c.food_group, n_rounds DESC
+    GROUP BY c.item_code, c.category
+    ORDER BY c.category, n_rounds DESC
   ", where)
 
   DBI::dbGetQuery(con, sql) |> tibble::as_tibble()
@@ -125,6 +133,10 @@ ics_available_items <- function(con, food_group = NULL) {
 #' @param min_obs Minimum observations per group. Default 30.
 #' @return A tibble.
 #' @export
+#' @examples
+#' con <- ics_connect(ics_example_dir())
+#' ics_consumption_by_state(con, round = "HCES-2022-23", min_obs = 10)
+#' ics_disconnect(con)
 ics_consumption_by_state <- function(con,
                                      round = NULL,
                                      era = "all",
@@ -173,6 +185,10 @@ ics_consumption_by_state <- function(con,
 #' @param food_group Optional food group filter.
 #' @return A tibble with food group expenditure shares.
 #' @export
+#' @examples
+#' con <- ics_connect(ics_example_dir())
+#' ics_consumption_by_food_group(con, by = "sector", era = "post2022")
+#' ics_disconnect(con)
 ics_consumption_by_food_group <- function(con,
                                           round = NULL,
                                           by = c("round", "state", "sector"),
@@ -247,6 +263,11 @@ ics_consumption_by_food_group <- function(con,
 #' @param by One of `"round"`, `"state"`, or `"sector"`.
 #' @return A tibble with expenditure data.
 #' @export
+#' @examples
+#' con <- ics_connect(ics_example_dir())
+#' ics_query_item(con, "rice")
+#' ics_query_item(con, "102", by = "sector")
+#' ics_disconnect(con)
 ics_query_item <- function(con,
                            item,
                            round = NULL,
@@ -326,6 +347,8 @@ ics_query_item <- function(con,
 #' @param keyword Search string.
 #' @return A tibble of matching items.
 #' @export
+#' @examples
+#' ics_search_items("milk")
 ics_search_items <- function(keyword) {
   cat <- ics_item_catalogue()
   cat[grepl(tolower(keyword), tolower(cat$item_name), fixed = TRUE), ]
@@ -337,6 +360,10 @@ ics_search_items <- function(keyword) {
 #' @param era Optional era filter.
 #' @return A tibble with food group expenditure shares per round.
 #' @export
+#' @examples
+#' con <- ics_connect(ics_example_dir())
+#' ics_expenditure_shares(con)
+#' ics_disconnect(con)
 ics_expenditure_shares <- function(con, era = "all") {
   ics_consumption_by_food_group(con, by = "round", era = era)
 }

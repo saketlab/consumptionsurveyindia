@@ -29,3 +29,9 @@ A tibble with expenditure data.
 \description{
 Query consumption by specific item
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_query_item(con, "rice")
+ics_query_item(con, "102", by = "sector")
+ics_disconnect(con)
+}

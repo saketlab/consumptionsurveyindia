@@ -12,6 +12,13 @@
 #' @return A tibble with columns: `table`, `variable`, `variable_label`,
 #'   `n_values`, `value_labels`.
 #' @export
+#' @examples
+#' \dontrun{
+#' # Requires labels.duckdb, written by ics_build()
+#' con <- ics_connect("path/to/consumption_parquet")
+#' ics_codebook(con, browse = FALSE)
+#' ics_disconnect(con)
+#' }
 ics_codebook <- function(con, table = NULL, browse = interactive()) {
   .check_con(con)
 
@@ -25,8 +32,10 @@ ics_codebook <- function(con, table = NULL, browse = interactive()) {
     "  ON vl.table_name = val.table_name AND vl.variable = val.variable "
   )
 
+  params <- list()
   if (!is.null(table)) {
-    sql <- paste0(sql, "WHERE vl.table_name = '", table, "' ")
+    sql <- paste0(sql, "WHERE vl.table_name = ? ")
+    params <- list(table)
   }
 
   sql <- paste0(
@@ -35,8 +44,8 @@ ics_codebook <- function(con, table = NULL, browse = interactive()) {
     "ORDER BY vl.table_name, vl.variable"
   )
 
-  result <- DBI::dbGetQuery(con, sql) |>
-    tibble::as_tibble()
+  result <- if (length(params)) DBI::dbGetQuery(con, sql, params = params) else DBI::dbGetQuery(con, sql)
+  result <- tibble::as_tibble(result)
 
   if (browse && interactive() && requireNamespace("DT", quietly = TRUE)) {
     print(DT::datatable(result,

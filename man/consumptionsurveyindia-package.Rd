@@ -6,22 +6,23 @@
 \alias{consumptionsurveyindia-package}
 \title{consumptionsurveyindia: India NSS Household Consumption Expenditure Survey Microdata Interface}
 \description{
-Download, harmonize, and analyze India's National Sample Survey (NSS) Household Consumption Expenditure Surveys from 1981 to 2025.
+Tools to harmonize, query, and visualize unit-level microdata from India's National Sample Survey (NSS) Household Consumption Expenditure Surveys, covering 18 rounds from 1983 to 2023-24, distributed by the Ministry of Statistics and Programme Implementation at \url{https://microdata.gov.in}. Survey rounds are harmonized into a common 'Parquet' schema and queried lazily through 'DuckDB', with bundled concordances for food items, food groups, NOVA processing classes, states, and districts.
 }
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/saketkc/consumptionsurveyindia}
-  \item Report bugs at \url{https://github.com/saketkc/consumptionsurveyindia/issues}
+  \item \url{https://consumptionsurveyindia.saketlab.org}
+  \item \url{https://github.com/saketlab/consumptionsurveyindia}
+  \item Report bugs at \url{https://github.com/saketlab/consumptionsurveyindia/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: Saket Choudhary \email{saketkc@gmail.com}
+\strong{Maintainer}: Saket Choudhary \email{saketc@iitb.ac.in} (\href{https://orcid.org/0000-0001-5202-7633}{ORCID})
 
 Authors:
 \itemize{
-  \item Saket Choudhary \email{saketkc@gmail.com}
+  \item Saket Choudhary \email{saketc@iitb.ac.in} (\href{https://orcid.org/0000-0001-5202-7633}{ORCID})
 }
 
 }

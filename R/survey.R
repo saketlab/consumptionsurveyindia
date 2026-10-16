@@ -12,16 +12,21 @@
 #' @param weight_col Name of the weight column. Default `"weight"`.
 #' @param psu_col Name of the PSU (first-stage unit) column. Default `"fsu"`.
 #' @param strata_col Name of the stratum column. Default `"strm"`.
+#' Strata with a single PSU are common in NSS data. Set
+#' `options(survey.lonely.psu = "adjust")` before estimating if needed.
+#'
 #' @return A `survey.design` object.
 #' @export
 #' @examples
-#' \dontrun{
-#' con <- ics_connect("~/data/consumption")
-#' df <- ics_table(con, "consumption") |>
-#'   dplyr::filter(nss_round == "HCES-2022-23") |>
-#'   dplyr::collect()
-#' des <- ics_svydesign(df)
-#' survey::svymean(~value, des, na.rm = TRUE)
+#' if (requireNamespace("survey", quietly = TRUE)) {
+#'   df <- data.frame(
+#'     value = c(120, 80, 95, 150, 60, 110),
+#'     weight = c(1.2, 0.8, 1.0, 1.5, 0.9, 1.1),
+#'     fsu = c(1, 1, 2, 2, 3, 4),
+#'     strm = c(1, 1, 1, 1, 2, 2)
+#'   )
+#'   des <- ics_svydesign(df)
+#'   survey::svymean(~value, des)
 #' }
 ics_svydesign <- function(df,
                           weight_col = "weight",
@@ -32,11 +37,6 @@ ics_svydesign <- function(df,
   }
 
   .check_columns(df, c(weight_col, psu_col, strata_col), "survey data")
-
-  # Handle lonely PSUs (strata with single PSU)
-  if (is.null(getOption("survey.lonely.psu"))) {
-    options(survey.lonely.psu = "adjust")
-  }
 
   wt_formula <- stats::as.formula(paste0("~", weight_col))
   psu_formula <- stats::as.formula(paste0("~", psu_col))

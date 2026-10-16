@@ -19,3 +19,11 @@ A tibble with columns: \code{table_name}, \code{variable}, \code{variable_label}
 \description{
 Query the labels database for the human-readable label of a variable.
 }
+\examples{
+\dontrun{
+# Requires labels.duckdb, written by ics_build()
+con <- ics_connect("path/to/consumption_parquet")
+ics_var_label(con, "multiplier")
+ics_disconnect(con)
+}
+}

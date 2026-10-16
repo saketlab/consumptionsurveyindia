@@ -15,3 +15,11 @@ The input with \code{state} added to grouping.
 \description{
 Add \code{state} to the dplyr grouping of a lazy table or data frame.
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_table(con, "consumption") |>
+  ics_by_state() |>
+  dplyr::summarise(n = dplyr::n()) |>
+  dplyr::collect()
+ics_disconnect(con)
+}

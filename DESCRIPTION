@@ -1,11 +1,19 @@
 Package: consumptionsurveyindia
-Title: India NSS Household Consumption Expenditure Survey Microdata Interface 
+Title: India NSS Household Consumption Expenditure Survey Microdata Interface
 Version: 0.1.0
 Authors@R:
-    person("Saket", "Choudhary", , email = "saketkc@gmail.com", role = c("aut", "cre"),
+    person("Saket", "Choudhary", , email = "saketc@iitb.ac.in", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-5202-7633"))
-Description: Download, harmonize, and analyze India's National Sample Survey
-    (NSS) Household Consumption Expenditure Surveys from 1981 to 2025.
+Description: Tools to harmonize, query, and visualize unit-level microdata from
+    India's National Sample Survey (NSS) Household Consumption Expenditure
+    Surveys, covering 18 rounds from 1983 to 2023-24, distributed by the
+    Ministry of Statistics and Programme Implementation at
+    <https://microdata.gov.in>. Survey rounds are harmonized into a common
+    'Parquet' schema and queried lazily through 'DuckDB', with bundled
+    concordances for food items, food groups, NOVA processing classes,
+    states, and districts.
+Depends:
+    R (>= 4.1.0)
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
@@ -15,7 +23,7 @@ Imports:
     DBI,
     dbplyr,
     dplyr,
-    duckdb,
+    duckdb (>= 1.5.6),
     ggplot2,
     rlang,
     scales,
@@ -25,7 +33,6 @@ Suggests:
     broom,
     DT,
     haven,
-    indiahealthsurvey,
     knitr,
     mospiR,
     nesstarR,
@@ -38,7 +45,6 @@ Suggests:
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3
-VignetteBuilder: knitr
 URL: https://consumptionsurveyindia.saketlab.org, https://github.com/saketlab/consumptionsurveyindia
 BugReports: https://github.com/saketlab/consumptionsurveyindia/issues
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.0

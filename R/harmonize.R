@@ -16,6 +16,11 @@
 #' @param compression Parquet compression codec. Default `"zstd"`.
 #' @return Invisibly returns `data_dir`.
 #' @export
+#' @examples
+#' \dontrun{
+#' # Needs raw Parquet files written by ics_build()
+#' ics_harmonize("path/to/consumption_parquet", rounds = "68th")
+#' }
 ics_harmonize <- function(data_dir,
                           rounds = NULL,
                           compression = "zstd") {

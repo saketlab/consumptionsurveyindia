@@ -27,3 +27,8 @@ A tibble with NOVA group expenditure shares.
 Compute expenditure shares across the 4 NOVA processing levels
 by round, state, or sector.
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_consumption_by_nova(con, by = "round")
+ics_disconnect(con)
+}

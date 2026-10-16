@@ -159,6 +159,9 @@ ics_map_food_groups <- function(df, exclude_subtotals = TRUE) {
 #' @param recall_days Integer vector of recall periods (7 or 30).
 #' @return Numeric vector of monthly-normalized values.
 #' @export
+#' @examples
+#' # A 7-day value scaled to 30 days; 30-day values are unchanged
+#' ics_normalize_monthly(c(70, 300), recall_days = c(7L, 30L))
 ics_normalize_monthly <- function(value, recall_days) {
   ifelse(recall_days == 7L, value * 30 / 7, value)
 }
@@ -178,6 +181,8 @@ ics_normalize_monthly <- function(value, recall_days) {
 #' @param era Optional era filter: `"pre2022"`, `"post2022"`, or `"all"`.
 #' @return A tibble.
 #' @export
+#' @examples
+#' ics_food_concordance(era = "post2022")
 ics_food_concordance <- function(round = NULL, era = "all") {
   path <- system.file("extdata", "concordance", "food_items.csv",
     package = "consumptionsurveyindia"
@@ -197,6 +202,8 @@ ics_food_concordance <- function(round = NULL, era = "all") {
 #' @param round Optional round name to filter to.
 #' @return A tibble.
 #' @export
+#' @examples
+#' ics_state_concordance()
 ics_state_concordance <- function(round = NULL) {
   path <- system.file("extdata", "concordance", "state_codes.csv",
     package = "consumptionsurveyindia"
@@ -215,6 +222,8 @@ ics_state_concordance <- function(round = NULL) {
 #' @return A tibble with columns: `state_code`, `nss_region_code`,
 #'   `hces_district_code`, `district_name`.
 #' @export
+#' @examples
+#' ics_district_crosswalk()
 ics_district_crosswalk <- function() {
   path <- system.file("extdata", "concordance", "nss_district_crosswalk.csv",
     package = "consumptionsurveyindia"
@@ -228,6 +237,8 @@ ics_district_crosswalk <- function() {
 #'
 #' @return A tibble with round survey details.
 #' @export
+#' @examples
+#' ics_round_metadata()
 ics_round_metadata <- function() {
   path <- system.file("extdata", "concordance", "round_metadata.csv",
     package = "consumptionsurveyindia"

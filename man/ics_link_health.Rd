@@ -19,3 +19,10 @@ A tibble with both consumption shares and health columns.
 \description{
 Join state-level consumption aggregates with health expenditure data.
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+states <- ics_consumption_by_state(con, round = "HCES-2022-23", min_obs = 1)$state_name
+health <- data.frame(state_name = unique(states), mean_exp = seq_along(unique(states)))
+ics_link_health(con, health)
+ics_disconnect(con)
+}

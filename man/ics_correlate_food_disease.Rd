@@ -18,7 +18,7 @@ ics_correlate_food_disease(
 
 \item{health_df}{A data frame with columns \code{state_name} and at least
 one numeric disease expenditure column. Typically from
-\code{indiahealthsurvey::ihs_state_summary()}.}
+the companion 'indiahealthsurvey' package.}
 
 \item{disease}{Column name in \code{health_df} containing the disease cost
 to correlate against. Default \code{"mean_exp"}.}
@@ -45,14 +45,11 @@ This answers: "Which foods are most associated with spending on
 cardiovascular disease / diabetes / cancer at the state level?"
 }
 \examples{
-\dontrun{
-library(indiahealthsurvey)
-hcon <- ihs_connect("~/data/nss_health")
-cvd <- ihs_state_summary(hcon, "hospitalization", by_disease = TRUE) |>
-  dplyr::filter(disease_category == "Cardiovascular")
-ihs_disconnect(hcon)
-
-con <- ics_connect("~/data/consumption_parquet")
-ics_correlate_food_disease(con, cvd)
-}
+con <- ics_connect(ics_example_dir())
+# Toy health data: one value per state in the sample
+states <- unique(ics_consumption_by_state(con, round = "HCES-2022-23", min_obs = 1)$state_name)
+set.seed(1)
+health <- data.frame(state_name = states, mean_exp = runif(length(states)))
+ics_correlate_food_disease(con, health, level = "item", min_states = 5)
+ics_disconnect(con)
 }

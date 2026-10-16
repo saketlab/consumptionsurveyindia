@@ -15,3 +15,12 @@ The input with \code{state} and \code{district} added to grouping.
 \description{
 Add \code{state} and \code{district} to the dplyr grouping.
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_table(con, "consumption") |>
+  dplyr::filter(nss_round == "HCES-2022-23") |>
+  ics_by_district() |>
+  dplyr::summarise(n = dplyr::n()) |>
+  dplyr::collect()
+ics_disconnect(con)
+}

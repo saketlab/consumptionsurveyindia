@@ -23,3 +23,11 @@ A tibble or named character vector.
 Query the labels database for the code-to-label mapping of a
 categorical variable.
 }
+\examples{
+\dontrun{
+# Requires labels.duckdb, written by ics_build()
+con <- ics_connect("path/to/consumption_parquet")
+ics_val_labels(con, "sector", as_vector = TRUE)
+ics_disconnect(con)
+}
+}

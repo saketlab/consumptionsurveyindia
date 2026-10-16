@@ -5,7 +5,10 @@
 #' Named character vector of colours for food groups,
 #' using an Okabe-Ito colorblind-safe palette.
 #'
+#' @format A named character vector of hex colours.
 #' @export
+#' @examples
+#' ics_colours["Cereals"]
 ics_colours <- c(
   "Cereals"                      = "#E69F00",
   "Pulses"                       = "#56B4E9",
@@ -30,12 +33,17 @@ ics_colours <- c(
 #' `theme_minimal()` with context-aware sizing.
 #'
 #' @param base_size Base font size. If `NULL`, determined by `context`.
-#' @param base_family Font family. Default `"Arial"`.
+#' @param base_family Font family. Default `""` (the device default).
 #' @param context One of `"screen"`, `"print"`, or `"slide"`.
 #' @return A ggplot2 theme.
 #' @export
+#' @examples
+#' library(ggplot2)
+#' ggplot(mtcars, aes(wt, mpg)) +
+#'   geom_point() +
+#'   theme_ics(context = "slide")
 theme_ics <- function(base_size = NULL,
-                      base_family = "Arial",
+                      base_family = "",
                       context = c("screen", "print", "slide")) {
   context <- match.arg(context)
 
@@ -70,6 +78,12 @@ theme_ics <- function(base_size = NULL,
 #' @param ... Additional arguments passed to [ggplot2::scale_fill_manual()].
 #' @return A ggplot2 scale.
 #' @export
+#' @examples
+#' library(ggplot2)
+#' df <- data.frame(group = c("Cereals", "Pulses"), share = c(0.6, 0.4))
+#' ggplot(df, aes(group, share, fill = group)) +
+#'   geom_col() +
+#'   scale_fill_ics()
 scale_fill_ics <- function(...) {
   ggplot2::scale_fill_manual(values = ics_colours, ...)
 }
@@ -79,6 +93,16 @@ scale_fill_ics <- function(...) {
 #' @param ... Additional arguments passed to [ggplot2::scale_colour_manual()].
 #' @return A ggplot2 scale.
 #' @export
+#' @examples
+#' library(ggplot2)
+#' df <- data.frame(
+#'   year = c(2012, 2023, 2012, 2023),
+#'   group = rep(c("Rural", "Urban"), each = 2),
+#'   v = 1:4
+#' )
+#' ggplot(df, aes(year, v, colour = group)) +
+#'   geom_line() +
+#'   scale_colour_ics()
 scale_colour_ics <- function(...) {
   ggplot2::scale_colour_manual(values = ics_colours, ...)
 }

@@ -29,3 +29,8 @@ A tibble.
 \description{
 Consumption expenditure by state
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_consumption_by_state(con, round = "HCES-2022-23", min_obs = 10)
+ics_disconnect(con)
+}

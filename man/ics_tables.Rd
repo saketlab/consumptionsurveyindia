@@ -16,3 +16,8 @@ Character vector of table names.
 Return names of all registered data tables, excluding metadata
 and label tables.
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_tables(con)
+ics_disconnect(con)
+}

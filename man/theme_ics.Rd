@@ -6,14 +6,14 @@
 \usage{
 theme_ics(
   base_size = NULL,
-  base_family = "Arial",
+  base_family = "",
   context = c("screen", "print", "slide")
 )
 }
 \arguments{
 \item{base_size}{Base font size. If \code{NULL}, determined by \code{context}.}
 
-\item{base_family}{Font family. Default \code{"Arial"}.}
+\item{base_family}{Font family. Default \code{""} (the device default).}
 
 \item{context}{One of \code{"screen"}, \code{"print"}, or \code{"slide"}.}
 }
@@ -23,4 +23,10 @@ A ggplot2 theme.
 \description{
 A clean theme for consumption survey visualisations, adapted from
 \code{theme_minimal()} with context-aware sizing.
+}
+\examples{
+library(ggplot2)
+ggplot(mtcars, aes(wt, mpg)) +
+  geom_point() +
+  theme_ics(context = "slide")
 }

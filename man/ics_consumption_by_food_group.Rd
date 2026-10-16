@@ -29,3 +29,8 @@ A tibble with food group expenditure shares.
 \description{
 Consumption by food group
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_consumption_by_food_group(con, by = "sector", era = "post2022")
+ics_disconnect(con)
+}

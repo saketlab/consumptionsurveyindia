@@ -18,3 +18,7 @@ Numeric vector of monthly-normalized values.
 Items with 7-day recall periods need to be multiplied by 30/7 to
 get monthly expenditure. Items with 30-day recall are unchanged.
 }
+\examples{
+# A 7-day value scaled to 30 days; 30-day values are unchanged
+ics_normalize_monthly(c(70, 300), recall_days = c(7L, 30L))
+}

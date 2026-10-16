@@ -18,9 +18,14 @@
 #' @param compression Parquet compression codec. Default `"zstd"`.
 #' @return Invisibly returns `output_dir`.
 #' @export
+#' @examples
+#' \dontrun{
+#' # Downloads several hundred MB and needs a MOSPI API key
+#' ics_build("68th", output_dir = tempfile("ics_"))
+#' }
 ics_build <- function(round,
                       raw_dir = NULL,
-                      output_dir = file.path("~", "data", "consumption"),
+                      output_dir,
                       api_key = NULL,
                       compression = "zstd") {
   .validate_round(round)
@@ -133,7 +138,7 @@ ics_build <- function(round,
 
   # Initialize labels database
   labels_db <- file.path(output_dir, "labels.duckdb")
-  labels_con <- DBI::dbConnect(duckdb::duckdb(), dbdir = labels_db)
+  labels_con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = labels_db)
   on.exit(DBI::dbDisconnect(labels_con, shutdown = TRUE), add = TRUE)
 
   DBI::dbExecute(labels_con, "
@@ -205,7 +210,7 @@ ics_build <- function(round,
 
   # Initialize labels database
   labels_db <- file.path(output_dir, "labels.duckdb")
-  labels_con <- DBI::dbConnect(duckdb::duckdb(), dbdir = labels_db)
+  labels_con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = labels_db)
   on.exit(DBI::dbDisconnect(labels_con, shutdown = TRUE), add = TRUE)
 
   DBI::dbExecute(labels_con, "

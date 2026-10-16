@@ -19,6 +19,7 @@ export(ics_disconnect)
 export(ics_district_crosswalk)
 export(ics_district_summary)
 export(ics_districts)
+export(ics_example_dir)
 export(ics_expenditure_shares)
 export(ics_food_concordance)
 export(ics_food_groups)
@@ -47,22 +48,27 @@ export(ics_var_label)
 export(scale_colour_ics)
 export(scale_fill_ics)
 export(theme_ics)
-importFrom(dplyr,"%>%")
-importFrom(dplyr,.data)
-importFrom(dplyr,across)
-importFrom(dplyr,all_of)
-importFrom(dplyr,any_of)
-importFrom(dplyr,collect)
-importFrom(dplyr,filter)
-importFrom(dplyr,group_by)
-importFrom(dplyr,left_join)
-importFrom(dplyr,mutate)
-importFrom(dplyr,n)
-importFrom(dplyr,pull)
-importFrom(dplyr,rename)
-importFrom(dplyr,select)
-importFrom(dplyr,summarise)
-importFrom(dplyr,ungroup)
-importFrom(rlang,":=")
-importFrom(rlang,.data)
+importFrom(dbplyr,sql)
+importFrom(dplyr,
+  "%>%",
+  .data,
+  across,
+  all_of,
+  any_of,
+  collect,
+  filter,
+  group_by,
+  left_join,
+  mutate,
+  n,
+  pull,
+  rename,
+  select,
+  summarise,
+  ungroup
+)
+importFrom(rlang,
+  ":=",
+  .data
+)
 importFrom(tibble,tibble)

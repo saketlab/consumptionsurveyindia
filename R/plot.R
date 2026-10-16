@@ -8,6 +8,10 @@
 #' @param title Plot title.
 #' @return A ggplot2 object.
 #' @export
+#' @examples
+#' con <- ics_connect(ics_example_dir())
+#' ics_plot_composition(ics_expenditure_shares(con))
+#' ics_disconnect(con)
 ics_plot_composition <- function(shares,
                                  title = "Food expenditure composition by survey round") {
   shares |>
@@ -39,6 +43,10 @@ ics_plot_composition <- function(shares,
 #' @param title Plot title.
 #' @return A ggplot2 object.
 #' @export
+#' @examples
+#' con <- ics_connect(ics_example_dir())
+#' ics_plot_trends(ics_consumption_by_food_group(con))
+#' ics_disconnect(con)
 ics_plot_trends <- function(by_group,
                             title = "Consumption trends by food group") {
   by_group |>
@@ -68,14 +76,27 @@ ics_plot_trends <- function(by_group,
 #'   to map.
 #' @param fill_var Name of the numeric column to use for fill.
 #' @param title Plot title.
-#' @return A ggplot2 object (requires sf package).
+#' @return A ggplot2 object (requires sf package), or `NULL` if the
+#'   boundaries cannot be downloaded.
 #' @export
+#' @examples
+#' \donttest{
+#' if (requireNamespace("sf", quietly = TRUE)) {
+#'   con <- ics_connect(ics_example_dir())
+#'   by_state <- ics_consumption_by_state(con, round = "HCES-2022-23", min_obs = 1)
+#'   ics_plot_map(by_state, "mean_value")
+#'   ics_disconnect(con)
+#' }
+#' }
 ics_plot_map <- function(state_data, fill_var, title = NULL) {
   if (!requireNamespace("sf", quietly = TRUE)) {
     cli::cli_abort("Package {.pkg sf} is required for map plots.")
   }
 
   geo_data <- ics_attach_geometry(state_data, level = "state")
+  if (is.null(geo_data)) {
+    return(NULL)
+  }
 
   ggplot2::ggplot(geo_data) +
     ggplot2::geom_sf(ggplot2::aes(fill = .data[[fill_var]]),

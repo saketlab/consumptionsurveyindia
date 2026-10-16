@@ -13,3 +13,6 @@ A tibble with per-round district statistics.
 Shows how many districts exist per round, which GeoJSON boundary
 set best matches each round, and the name coverage rate.
 }
+\examples{
+ics_district_summary()
+}

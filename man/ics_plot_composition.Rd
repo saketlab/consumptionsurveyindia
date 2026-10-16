@@ -20,3 +20,8 @@ A ggplot2 object.
 \description{
 Stacked bar chart showing food group expenditure shares by round.
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_plot_composition(ics_expenditure_shares(con))
+ics_disconnect(con)
+}

@@ -39,6 +39,10 @@ ics_nova_classification <- function() {
 #' @param era Optional era filter.
 #' @return A tibble with NOVA group expenditure shares.
 #' @export
+#' @examples
+#' con <- ics_connect(ics_example_dir())
+#' ics_consumption_by_nova(con, by = "round")
+#' ics_disconnect(con)
 ics_consumption_by_nova <- function(con,
                                     round = NULL,
                                     by = c("round", "state", "sector"),

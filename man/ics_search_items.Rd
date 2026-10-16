@@ -15,3 +15,6 @@ A tibble of matching items.
 \description{
 Search available food items
 }
+\examples{
+ics_search_items("milk")
+}

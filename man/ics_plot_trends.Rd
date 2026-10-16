@@ -19,3 +19,8 @@ A ggplot2 object.
 Line chart showing mean consumption expenditure by food group
 across survey rounds.
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_plot_trends(ics_consumption_by_food_group(con))
+ics_disconnect(con)
+}

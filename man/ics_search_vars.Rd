@@ -19,3 +19,11 @@ A tibble with columns: \code{table_name}, \code{variable}, \code{variable_label}
 \description{
 Case-insensitive substring search on variable names and labels.
 }
+\examples{
+\dontrun{
+# Requires labels.duckdb, written by ics_build()
+con <- ics_connect("path/to/consumption_parquet")
+ics_search_vars(con, "religion")
+ics_disconnect(con)
+}
+}

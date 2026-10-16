@@ -13,3 +13,6 @@ A tibble with columns: \code{state_code}, \code{nss_region_code},
 \description{
 Map NSS region and district codes to district names.
 }
+\examples{
+ics_district_crosswalk()
+}

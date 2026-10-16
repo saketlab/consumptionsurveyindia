@@ -9,6 +9,13 @@
 #' @param table Optional table name to narrow the search.
 #' @return A tibble with columns: `table_name`, `variable`, `variable_label`.
 #' @export
+#' @examples
+#' \dontrun{
+#' # Requires labels.duckdb, written by ics_build()
+#' con <- ics_connect("path/to/consumption_parquet")
+#' ics_var_label(con, "multiplier")
+#' ics_disconnect(con)
+#' }
 ics_var_label <- function(con, variable, table = NULL) {
   .check_con(con)
 
@@ -36,6 +43,13 @@ ics_var_label <- function(con, variable, table = NULL) {
 #'   of a tibble.
 #' @return A tibble or named character vector.
 #' @export
+#' @examples
+#' \dontrun{
+#' # Requires labels.duckdb, written by ics_build()
+#' con <- ics_connect("path/to/consumption_parquet")
+#' ics_val_labels(con, "sector", as_vector = TRUE)
+#' ics_disconnect(con)
+#' }
 ics_val_labels <- function(con, variable, table = NULL, as_vector = FALSE) {
   .check_con(con)
 
@@ -68,6 +82,13 @@ ics_val_labels <- function(con, variable, table = NULL, as_vector = FALSE) {
 #' @param table Optional table name to narrow search.
 #' @return A tibble with columns: `table_name`, `variable`, `variable_label`.
 #' @export
+#' @examples
+#' \dontrun{
+#' # Requires labels.duckdb, written by ics_build()
+#' con <- ics_connect("path/to/consumption_parquet")
+#' ics_search_vars(con, "religion")
+#' ics_disconnect(con)
+#' }
 ics_search_vars <- function(con, pattern, table = NULL) {
   .check_con(con)
 

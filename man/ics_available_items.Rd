@@ -17,3 +17,8 @@ A tibble with item_code, food_group, n_rounds, rounds.
 \description{
 List available food items across rounds
 }
+\examples{
+con <- ics_connect(ics_example_dir())
+ics_available_items(con, food_group = "Cereals")
+ics_disconnect(con)
+}

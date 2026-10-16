@@ -3,10 +3,16 @@
 \name{ics_colours}
 \alias{ics_colours}
 \title{ICS colour palette}
+\format{
+A named character vector of hex colours.
+}
 \usage{
 ics_colours
 }
 \description{
 Named character vector of colours for food groups,
 using an Okabe-Ito colorblind-safe palette.
+}
+\examples{
+ics_colours["Cereals"]
 }

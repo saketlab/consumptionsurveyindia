@@ -12,3 +12,6 @@ A tibble with round survey details.
 \description{
 Get round metadata
 }
+\examples{
+ics_round_metadata()
+}

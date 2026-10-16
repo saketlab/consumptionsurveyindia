@@ -13,11 +13,9 @@
 #' @return A DBI connection object (DuckDB).
 #' @export
 #' @examples
-#' \dontrun{
-#' con <- ics_connect("~/data/consumption")
+#' con <- ics_connect(ics_example_dir())
 #' ics_tables(con)
 #' ics_disconnect(con)
-#' }
 ics_connect <- function(data_dir = NULL, read_only = TRUE) {
   data_dir <- data_dir %||% getOption("ics.data_dir")
   if (is.null(data_dir)) {
@@ -42,7 +40,7 @@ ics_connect <- function(data_dir = NULL, read_only = TRUE) {
 
   # Open in-memory DuckDB
 
-  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
+  con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = ":memory:")
 
   # Register each parquet file as a view
   for (pq in pq_files) {
@@ -90,6 +88,9 @@ ics_connect <- function(data_dir = NULL, read_only = TRUE) {
 #' @param con A DBI connection from [ics_connect()].
 #' @return Invisibly returns `NULL`.
 #' @export
+#' @examples
+#' con <- ics_connect(ics_example_dir())
+#' ics_disconnect(con)
 ics_disconnect <- function(con) {
   .check_con(con)
   DBI::dbDisconnect(con, shutdown = TRUE)
