@@ -92,7 +92,7 @@ ics_correlate_food_disease <- function(con,
              SUM(value * weight) AS item_total
       FROM consumption t
       WHERE value IS NOT NULL AND weight IS NOT NULL AND weight > 0
-        AND is_subtotal = FALSE AND state IS NOT NULL
+        AND state IS NOT NULL
         %s
       GROUP BY state, t.item_code
     ", state_expr, where)

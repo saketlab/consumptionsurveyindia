@@ -19,10 +19,9 @@ knitr::opts_chunk$set(
 )
 ```
 
-This vignette demonstrates querying food consumption expenditure data
-across all available NSS/HCES rounds using the `consumptionsurveyindia`
-package. The data covers 18 survey rounds from 1993 to 2024, with over
-50 million household-item observations.
+This article shows how to query food expenditure data for all NSS/HCES rounds
+with the `consumptionsurveyindia` package. The data has 18 survey rounds from
+1993 to 2024. It has more than 50 million household-item records.
 
 ## Setup
 
@@ -37,9 +36,9 @@ con <- ics_connect("~/data/consumption_parquet")
 
 ## Food Group Expenditure Shares Over Time
 
-How has the composition of Indian food expenditure changed across survey
-rounds? The stacked bar chart below shows the share of total food spending
-allocated to each of the 13 food groups.
+This section shows the change in Indian food expenditure across survey rounds.
+The stacked bar chart shows the share of total food expenditure for each of
+the 13 food groups.
 
 ```{r shares}
 shares <- ics_expenditure_shares(con)
@@ -77,8 +76,8 @@ ggplot(shares_plot, aes(x = factor(round_year), y = spending_share, fill = food_
 
 ## Cereals vs. Meat Expenditure Trends
 
-A key indicator of dietary transition is the shift from cereal-dominated
-diets toward more diverse food groups including animal-source foods.
+A change from cereals to more food groups, for example animal-source foods,
+is an important indicator of dietary transition.
 
 ```{r cereals-vs-meat}
 cereals_meat <- ics_consumption_by_food_group(
@@ -106,8 +105,8 @@ ggplot(cereals_meat, aes(x = round_year, y = spending_share, colour = food_group
 
 ## State-Level Consumption Patterns (HCES 2022-23)
 
-The latest HCES 2022-23 round covers 36 states with 13.7 million item
-records. Here we show mean food expenditure by state.
+The HCES 2022-23 round has 36 states and 13.7 million item records.
+The plot shows the mean food expenditure for each state.
 
 ```{r state-level}
 state_exp <- ics_consumption_by_state(con, round = "HCES-2022-23", min_obs = 100)
@@ -132,7 +131,7 @@ if (nrow(state_exp) > 0) {
 
 ## State-Level by Food Group
 
-Which states spend more on cereals vs. milk vs. meat?
+This section compares the state expenditure on cereals, milk, and meat.
 
 ```{r state-food-group}
 state_fg <- ics_consumption_by_state(
@@ -180,8 +179,8 @@ if (nrow(state_fg) > 0) {
 
 ## Item-Level Queries: Rice, Chicken, Milk
 
-You can query any specific food item across all years, not just food groups.
-The package searches both item codes and item names across rounds.
+You can query one food item for all years. You are not limited to food groups.
+The package searches item codes and item names in all rounds.
 
 ```{r item-search}
 # What items are available?
@@ -238,11 +237,11 @@ if (nrow(rice_by_state) > 0) {
 
 ## Era Comparison: Pre-2022 vs Post-2022
 
-**Important:** The 2022-23 round introduced a three-visit survey design that is not directly comparable to earlier single-visit rounds. The apparent shift in expenditure shares may partly reflect this methodological change rather than actual consumption trends.
+The 2022-23 round started a three-visit survey design. You cannot directly compare this design with the single-visit rounds before it. Thus, a part of the change in expenditure shares can come from the change in method, not from a real change in consumption.
 
-The HCES 2022-23 introduced a fundamentally different survey methodology
-(three-visit design). While direct comparison with earlier rounds requires
-caution, we can compare the broad patterns.
+The HCES 2022-23 uses a different survey method (a three-visit design).
+Be careful when you compare it directly with the rounds before 2022.
+You can compare the general patterns.
 
 ```{r era-comparison}
 era_shares <- shares |>

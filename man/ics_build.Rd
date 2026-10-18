@@ -2,43 +2,44 @@
 % Please edit documentation in R/build.R
 \name{ics_build}
 \alias{ics_build}
-\title{Build consumption expenditure data from MOSPI downloads}
+\title{Build Parquet files from raw MOSPI downloads}
 \usage{
-ics_build(
-  round,
-  raw_dir = NULL,
-  output_dir,
-  api_key = NULL,
-  compression = "zstd"
-)
+ics_build(raw_dir, data_dir, rounds = NULL, compression = "zstd")
 }
 \arguments{
-\item{round}{Character string identifying the survey round. Must match
-a key in \code{\link[=ics_rounds]{ics_rounds()}}. Examples: \code{"68th"}, \code{"HCES-2022-23"}.}
+\item{raw_dir}{Directory of raw downloads (\verb{\{raw_dir\}/\{idno\}/}).}
 
-\item{raw_dir}{Path to directory containing downloaded raw data files.
-If \code{NULL}, downloads to a temp directory via mospiR.}
+\item{data_dir}{Directory for the Parquet files. Created if it does not
+exist.}
 
-\item{output_dir}{Path where Parquet files and labels.duckdb will be
-written. Created if it does not exist.}
-
-\item{api_key}{MOSPI API key. If \code{NULL}, reads from environment
-variable \code{MOSPI_API_KEY}.}
+\item{rounds}{Character vector of rounds from \code{\link[=ics_rounds]{ics_rounds()}}. \code{NULL}
+builds every round found in \code{raw_dir}.}
 
 \item{compression}{Parquet compression codec. Default \code{"zstd"}.}
 }
 \value{
-Invisibly returns \code{output_dir}.
+Invisibly, \code{data_dir}.
 }
 \description{
-Download unit-level microdata from microdata.gov.in via mospiR,
-parse Nesstar binary or fixed-width files via nesstarR, and write
-raw Parquet files. This is Stage 1 of the two-stage ETL; run
-\code{\link[=ics_harmonize]{ics_harmonize()}} afterwards to apply concordance tables.
+Read the downloads that \code{\link[=ics_download]{ics_download()}} wrote and write one Parquet
+file per table. This is Stage 1 of the two-stage ETL; run
+\code{\link[=ics_harmonize]{ics_harmonize()}} afterwards.
+}
+\details{
+The format of each dataset is detected from its files, in this order:
+Nesstar (\code{.rar}, or \code{.Nesstar} inside a \code{.zip}; read with \pkg{nesstarR}),
+then CSV, SAS, SPSS and JSON zip archives. Nesstar tables are written as
+\verb{\{round\}_ds\{nn\}.parquet}; other tables as \verb{\{round\}_\{file name\}.parquet}.
+Tables keep their source columns; the file name identifies the round.
+
+A round is skipped if \code{data_dir} already has Parquet files for it.
+Delete them to build the round again.
 }
 \examples{
 \dontrun{
-# Downloads several hundred MB and needs a MOSPI API key
-ics_build("68th", output_dir = tempfile("ics_"))
+# Needs raw downloads from ics_download()
+ics_build("~/data/consumption_raw", "~/data/consumption_parquet",
+  rounds = "HCES-2023-24"
+)
 }
 }

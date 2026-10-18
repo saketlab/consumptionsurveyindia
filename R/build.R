@@ -1,333 +1,236 @@
-# Stage 1 ETL: Download and parse raw data to Parquet
+# Stage 1 ETL: raw MOSPI downloads -> per-dataset Parquet
 
-#' Build consumption expenditure data from MOSPI downloads
+#' Build Parquet files from raw MOSPI downloads
 #'
-#' Download unit-level microdata from microdata.gov.in via mospiR,
-#' parse Nesstar binary or fixed-width files via nesstarR, and write
-#' raw Parquet files. This is Stage 1 of the two-stage ETL; run
-#' [ics_harmonize()] afterwards to apply concordance tables.
+#' Read the downloads that [ics_download()] wrote and write one Parquet
+#' file per table. This is Stage 1 of the two-stage ETL; run
+#' [ics_harmonize()] afterwards.
 #'
-#' @param round Character string identifying the survey round. Must match
-#'   a key in [ics_rounds()]. Examples: `"68th"`, `"HCES-2022-23"`.
-#' @param raw_dir Path to directory containing downloaded raw data files.
-#'   If `NULL`, downloads to a temp directory via mospiR.
-#' @param output_dir Path where Parquet files and labels.duckdb will be
-#'   written. Created if it does not exist.
-#' @param api_key MOSPI API key. If `NULL`, reads from environment
-#'   variable `MOSPI_API_KEY`.
+#' The format of each dataset is detected from its files, in this order:
+#' Nesstar (`.rar`, or `.Nesstar` inside a `.zip`; read with \pkg{nesstarR}),
+#' then CSV, SAS, SPSS and JSON zip archives. Nesstar tables are written as
+#' `{round}_ds{nn}.parquet`; other tables as `{round}_{file name}.parquet`.
+#' Tables keep their source columns; the file name identifies the round.
+#'
+#' A round is skipped if `data_dir` already has Parquet files for it.
+#' Delete them to build the round again.
+#'
+#' @param raw_dir Directory of raw downloads (`{raw_dir}/{idno}/`).
+#' @param data_dir Directory for the Parquet files. Created if it does not
+#'   exist.
+#' @param rounds Character vector of rounds from [ics_rounds()]. `NULL`
+#'   builds every round found in `raw_dir`.
 #' @param compression Parquet compression codec. Default `"zstd"`.
-#' @return Invisibly returns `output_dir`.
+#' @return Invisibly, `data_dir`.
 #' @export
 #' @examples
 #' \dontrun{
-#' # Downloads several hundred MB and needs a MOSPI API key
-#' ics_build("68th", output_dir = tempfile("ics_"))
+#' # Needs raw downloads from ics_download()
+#' ics_build("~/data/consumption_raw", "~/data/consumption_parquet",
+#'   rounds = "HCES-2023-24"
+#' )
 #' }
-ics_build <- function(round,
-                      raw_dir = NULL,
-                      output_dir,
-                      api_key = NULL,
-                      compression = "zstd") {
-  .validate_round(round)
-  spec <- ICS_ROUNDS[[round]]
+ics_build <- function(raw_dir, data_dir, rounds = NULL, compression = "zstd") {
+  explicit <- !is.null(rounds)
+  rounds <- rounds %||% ICS_ROUNDS$round
+  .validate_round(rounds)
+  dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
 
-  if (!requireNamespace("arrow", quietly = TRUE)) {
-    cli::cli_abort("Package {.pkg arrow} is required. Install with {.code install.packages('arrow')}.")
-  }
-
-  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
-  api_key <- api_key %||% Sys.getenv("MOSPI_API_KEY", unset = NA_character_)
-
-  cli::cli_inform(c("i" = "Building {.val {round}} ({spec$description})"))
-
-  # Stage 1a: Download if raw_dir not provided
-  if (is.null(raw_dir)) {
-    raw_dir <- .download_round(round, spec, api_key)
-  }
-
-  if (!dir.exists(raw_dir)) {
-    cli::cli_abort("Raw data directory not found: {.path {raw_dir}}")
-  }
-
-  # Stage 1b: Parse based on format
-  if (spec$format == "nesstar") {
-    .build_nesstar(round, spec, raw_dir, output_dir, compression)
-  } else if (spec$format == "fwf") {
-    .build_fwf(round, spec, raw_dir, output_dir, compression)
-  } else {
-    cli::cli_abort("Unknown format {.val {spec$format}} for round {.val {round}}")
-  }
-
-  cli::cli_inform(c("v" = "Build complete for {.val {round}}. Output: {.path {output_dir}}"))
-  invisible(output_dir)
-}
-
-#' Download round data via mospiR
-#' @noRd
-.download_round <- function(round, spec, api_key) {
-  if (!requireNamespace("mospiR", quietly = TRUE)) {
-    cli::cli_abort(c(
-      "Package {.pkg mospiR} is required for downloading data.",
-      "i" = "Install with {.code remotes::install_github('saketkc/mospiR')}",
-      "i" = "Or download data manually and pass {.arg raw_dir}."
-    ))
-  }
-
-  if (is.na(api_key) || !nzchar(api_key)) {
-    cli::cli_abort(c(
-      "MOSPI API key not found.",
-      "i" = "Set {.envvar MOSPI_API_KEY} environment variable.",
-      "i" = "Get a key from {.url https://microdata.gov.in}"
-    ))
-  }
-
-  if (is.null(spec$idno)) {
-    cli::cli_abort(c(
-      "No dataset ID registered for round {.val {round}}.",
-      "i" = "Use {.code mospiR::list_datasets()} to find the ID, then update ICS_ROUNDS."
-    ))
-  }
-
-  dl_dir <- file.path(tempdir(), paste0("ics_", round))
-  dir.create(dl_dir, recursive = TRUE, showWarnings = FALSE)
-
-  cli::cli_inform(c("i" = "Downloading {.val {spec$idno}} from microdata.gov.in..."))
-
-  # List and download all files for this dataset
-  tryCatch(
-    {
-      files <- mospiR::list_files(spec$idno, api_key = api_key)
-      cli::cli_inform(c("i" = "Found {nrow(files)} file{?s} to download"))
-
-      for (i in seq_len(nrow(files))) {
-        mospiR::download_file(
-          dataset_id = spec$idno,
-          file_name = files$file_name[i],
-          folder_path = dl_dir,
-          api_key = api_key
-        )
-      }
-    },
-    error = function(e) {
-      cli::cli_abort(c(
-        "Download failed for round {.val {round}}:",
-        "x" = conditionMessage(e),
-        "i" = "Check your API key and network connection."
-      ))
+  for (round in rounds) {
+    info <- .round_info(round)
+    ds_dir <- file.path(raw_dir, info$idno)
+    if (!dir.exists(ds_dir)) {
+      if (explicit) cli::cli_alert_warning("{round}: not downloaded")
+      next
     }
-  )
-
-  dl_dir
-}
-
-#' Parse Nesstar format files
-#' @noRd
-.build_nesstar <- function(round, spec, raw_dir, output_dir, compression) {
-  if (!requireNamespace("nesstarR", quietly = TRUE)) {
-    cli::cli_abort("Package {.pkg nesstarR} is required. Install with {.code remotes::install_github('saketkc/nesstarR')}.")
-  }
-
-  # Find .Nesstar files in raw_dir
-  nesstar_files <- list.files(raw_dir,
-    pattern = "\\.Nesstar$|\\.NSDstat$",
-    full.names = TRUE, recursive = TRUE
-  )
-  if (length(nesstar_files) == 0L) {
-    cli::cli_abort("No Nesstar files found in {.path {raw_dir}}")
-  }
-
-  # Initialize labels database
-  labels_db <- file.path(output_dir, "labels.duckdb")
-  labels_con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = labels_db)
-  on.exit(DBI::dbDisconnect(labels_con, shutdown = TRUE), add = TRUE)
-
-  DBI::dbExecute(labels_con, "
-    CREATE TABLE IF NOT EXISTS meta_variable_labels (
-      table_name VARCHAR,
-      variable VARCHAR,
-      variable_label VARCHAR
-    )
-  ")
-  DBI::dbExecute(labels_con, "
-    CREATE TABLE IF NOT EXISTS meta_value_labels (
-      table_name VARCHAR,
-      variable VARCHAR,
-      value VARCHAR,
-      label VARCHAR
-    )
-  ")
-
-  for (nf in nesstar_files) {
-    cli::cli_inform(c("i" = "Parsing {.file {basename(nf)}}"))
-
-    parsed <- nesstarR::nesstar_parse(nf)
-    datasets <- nesstarR::nesstar_datasets(parsed)
-    n_datasets <- nrow(datasets)
-
-    for (ds_idx in seq_len(n_datasets)) {
-      ds <- nesstarR::nesstar_read_dataset(parsed, ds_idx)
-      tbl_name <- sprintf("%s_ds%02d", round, ds_idx)
-
-      # Add round metadata
-      ds$nss_round <- round
-      ds$round_year <- spec$year
-
-      # Write Parquet
-      pq_path <- file.path(output_dir, paste0(tbl_name, ".parquet"))
-      arrow::write_parquet(ds, pq_path, compression = compression)
-      cli::cli_inform(c("v" = "  {.val {tbl_name}}: {nrow(ds)} rows, {ncol(ds)} cols"))
-
-      # Extract and store variable labels
-      tryCatch(
-        {
-          meta <- nesstarR::nesstar_metadata(parsed)
-          vars <- nesstarR::nesstar_variables(parsed, ds_idx)
-          if (!is.null(vars) && nrow(vars) > 0L) {
-            var_labels <- tibble::tibble(
-              table_name = tbl_name,
-              variable = vars$name,
-              variable_label = vars$label
-            )
-            DBI::dbAppendTable(labels_con, "meta_variable_labels", var_labels)
-          }
-        },
-        error = function(e) {
-          cli::cli_warn("Could not extract labels for {.val {tbl_name}}: {conditionMessage(e)}")
-        }
-      )
-    }
-  }
-}
-
-#' Parse fixed-width format files
-#' @noRd
-.build_fwf <- function(round, spec, raw_dir, output_dir, compression) {
-  fwf_specs <- .get_fwf_specs(round)
-
-  if (is.null(fwf_specs)) {
-    cli::cli_abort("No fixed-width specs defined for round {.val {round}}.")
-  }
-
-  # Initialize labels database
-  labels_db <- file.path(output_dir, "labels.duckdb")
-  labels_con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = labels_db)
-  on.exit(DBI::dbDisconnect(labels_con, shutdown = TRUE), add = TRUE)
-
-  DBI::dbExecute(labels_con, "
-    CREATE TABLE IF NOT EXISTS meta_variable_labels (
-      table_name VARCHAR, variable VARCHAR, variable_label VARCHAR
-    )
-  ")
-  DBI::dbExecute(labels_con, "
-    CREATE TABLE IF NOT EXISTS meta_value_labels (
-      table_name VARCHAR, variable VARCHAR, value VARCHAR, label VARCHAR
-    )
-  ")
-
-  for (level_name in names(fwf_specs)) {
-    level_spec <- fwf_specs[[level_name]]
-    pattern <- level_spec$pattern
-    files <- list.files(raw_dir,
-      pattern = pattern, full.names = TRUE,
-      recursive = TRUE
-    )
-
-    if (length(files) == 0L) {
-      cli::cli_warn("No files matching {.val {pattern}} in {.path {raw_dir}}")
+    n_built <- .built_tables(data_dir, round)
+    if (n_built > 0) {
+      cli::cli_alert_info("{round}: {n_built} table{?s} already built, skipping")
       next
     }
 
-    for (f in files) {
-      cli::cli_inform(c("i" = "Parsing {.file {basename(f)}}"))
-
-      lines <- readLines(f, warn = FALSE)
-      if (length(lines) == 0L) next
-
-      # Parse fixed-width columns
-      widths <- level_spec$widths
-      col_names <- level_spec$col_names
-      col_labels <- level_spec$col_labels %||% col_names
-
-      # Use readr if available, otherwise base R
-      if (requireNamespace("readr", quietly = TRUE)) {
-        df <- readr::read_fwf(
-          f,
-          col_positions = readr::fwf_widths(widths, col_names),
-          col_types = readr::cols(.default = readr::col_character()),
-          show_col_types = FALSE
-        )
-      } else {
-        # Base R fallback
-        starts <- c(1L, cumsum(widths[-length(widths)]) + 1L)
-        ends <- cumsum(widths)
-        df <- data.frame(
-          lapply(seq_along(col_names), function(i) {
-            substr(lines, starts[i], ends[i])
-          }),
-          stringsAsFactors = FALSE
-        )
-        names(df) <- col_names
-        df <- tibble::as_tibble(df)
-      }
-
-      # Try numeric conversion for columns that look numeric
-      for (col in col_names) {
-        vals <- trimws(df[[col]])
-        suppressWarnings({
-          num_vals <- as.numeric(vals)
-        })
-        if (!all(is.na(num_vals[nzchar(vals)]))) {
-          non_na <- vals[nzchar(vals)]
-          num_non_na <- as.numeric(non_na)
-          if (sum(is.na(num_non_na)) / length(num_non_na) < 0.01) {
-            df[[col]] <- num_vals
-          }
-        }
-      }
-
-      # Add metadata
-      df$nss_round <- round
-      df$round_year <- spec$year
-
-      tbl_name <- sprintf("%s_%s", round, level_name)
-      pq_path <- file.path(output_dir, paste0(tbl_name, ".parquet"))
-      arrow::write_parquet(df, pq_path, compression = compression)
-      cli::cli_inform(c("v" = "  {.val {tbl_name}}: {nrow(df)} rows, {ncol(df)} cols"))
-
-      # Store variable labels
-      if (!is.null(col_labels)) {
-        var_labels <- tibble::tibble(
-          table_name = tbl_name,
-          variable = col_names,
-          variable_label = col_labels
-        )
-        DBI::dbAppendTable(labels_con, "meta_variable_labels", var_labels)
-      }
+    cli::cli_h2("{round} ({info$period})")
+    n <- tryCatch(.build_round(info, ds_dir, data_dir, compression), error = function(e) {
+      cli::cli_alert_danger("{round}: {conditionMessage(e)}")
+      0L
+    })
+    if (n > 0) {
+      cli::cli_alert_success("{round}: {n} table{?s}")
+    } else {
+      cli::cli_alert_danger("{round}: no tables built")
     }
   }
+  invisible(data_dir)
 }
 
-#' Get fixed-width file specs for a round
-#'
-#' Returns named list of level specs, each with: pattern, widths,
-#' col_names, col_labels.
+#' Readers for the non-Nesstar formats, tried in this order. An archive is
+#' read with the first format whose file extension it contains.
 #' @noRd
-.get_fwf_specs <- function(round) {
-  # FWF specs will be added per round as needed
-  # Placeholder: returns NULL for rounds without defined specs
-  specs <- list()
+.TABLE_FORMATS <- list(
+  csv = list(
+    ext = "\\.csv$", pkg = "readr",
+    read = function(f) readr::read_csv(f, show_col_types = FALSE, guess_max = 5000),
+    stream = function(f, path, compression) {
+      .duckdb_exec(sprintf(
+        "COPY (SELECT * FROM read_csv(%s)) TO %s (FORMAT parquet, COMPRESSION %s)",
+        .sql_str(f), .sql_str(path), compression
+      ))
+    }
+  ),
+  sas = list(
+    ext = "\\.(xpt|sas7bdat)$", pkg = "haven",
+    read = function(f) {
+      haven::zap_labels(if (grepl("xpt$", f, ignore.case = TRUE)) haven::read_xpt(f) else haven::read_sas(f))
+    }
+  ),
+  spss = list(
+    ext = "\\.sav$", pkg = "haven",
+    read = function(f) haven::zap_labels(haven::read_sav(f))
+  ),
+  json = list(
+    ext = "\\.json$", pkg = "jsonlite",
+    read = function(f) as.data.frame(jsonlite::fromJSON(f, flatten = TRUE))
+  )
+)
 
-  # Add specs for specific rounds here as they are researched
-  # Example structure:
-  # specs[["38th"]] <- list(
-  #   lvl01 = list(
+.NESSTAR_EXT <- "\\.(Nesstar|NSDstat)$"
 
-  #     pattern = "lvl.?01\\.txt$",
-  #     widths = c(2, 3, 5, ...),
-  #     col_names = c("round", "state", "district", ...),
-  #     col_labels = c("Round", "State code", "District code", ...)
-  #   )
-  # )
+#' Build one round; returns the number of tables written
+#'
+#' Formats are detected from the contents of the archives, not their
+#' names: MOSPI uses "..._Csv.zip", "...-Spss.zip" and "CSV_data_....zip".
+#' @noRd
+.build_round <- function(info, ds_dir, data_dir, compression) {
+  zips <- list.files(ds_dir, pattern = "\\.zip$", full.names = TRUE, ignore.case = TRUE)
+  contents <- lapply(zips, function(z) {
+    tryCatch(utils::unzip(z, list = TRUE)$Name, error = function(e) character(0))
+  })
+  members <- function(ext) lapply(contents, grep, pattern = ext, value = TRUE, ignore.case = TRUE)
 
-  specs[[round]]
+  n <- .build_nesstar(info, ds_dir, zips, members(.NESSTAR_EXT), data_dir, compression)
+  if (n > 0) {
+    return(n)
+  }
+  for (fmt in .TABLE_FORMATS) {
+    inner <- members(fmt$ext)
+    has <- lengths(inner) > 0
+    if (!any(has)) next
+    .require(fmt$pkg)
+    n <- .build_tables(info, zips[has], inner[has], fmt, data_dir, compression)
+    if (n > 0) {
+      return(n)
+    }
+  }
+  0L
+}
+
+#' Extract Nesstar files into {ds_dir}/extracted (once) and parse them;
+#' returns 0 when the dataset has no Nesstar files
+#' @noRd
+.build_nesstar <- function(info, ds_dir, zips, inner, data_dir, compression) {
+  find_nesstar <- function() {
+    list.files(ds_dir, pattern = .NESSTAR_EXT, full.names = TRUE, recursive = TRUE, ignore.case = TRUE)
+  }
+  rars <- list.files(ds_dir, pattern = "\\.rar$", full.names = TRUE, ignore.case = TRUE)
+  in_zip <- which(lengths(inner) > 0)
+  nesstar <- find_nesstar()
+  if (length(nesstar) == 0 && length(rars) == 0 && length(in_zip) == 0) {
+    return(0L)
+  }
+  .require("nesstarR")
+
+  if (length(nesstar) == 0) {
+    extract_dir <- file.path(ds_dir, "extracted")
+    if (length(rars) > 0) .require("mospiR")
+    for (rar in rars) {
+      cli::cli_alert("Extracting {.file {basename(rar)}}")
+      mospiR::extract_archive(rar, extract_dir)
+    }
+    for (i in in_zip) {
+      cli::cli_alert("Extracting {.file {basename(zips[i])}}")
+      utils::unzip(zips[i], files = inner[[i]], exdir = extract_dir, overwrite = FALSE)
+    }
+    nesstar <- find_nesstar()
+  }
+
+  n <- 0L
+  for (nf in nesstar) {
+    cli::cli_alert("Parsing {.file {basename(nf)}}")
+    parsed <- nesstarR::nesstar_parse(nf)
+    datasets <- nesstarR::nesstar_datasets(parsed)
+    # Dataset numbers come from the file and are not always 1..n
+    for (ds_num in datasets$dataset_number) {
+      tbl <- sprintf("%s_ds%02d", info$round, ds_num)
+      df <- nesstarR::nesstar_read_dataset(parsed, ds_num)
+      .write_table(df, tbl, data_dir, compression)
+      n <- n + 1L
+    }
+  }
+  n
+}
+
+#' Unzip the table files of each archive to a temp dir and write each as Parquet
+#' @noRd
+.build_tables <- function(info, zips, inner, fmt, data_dir, compression) {
+  n <- 0L
+  for (i in seq_along(zips)) {
+    cli::cli_alert("Extracting {.file {basename(zips[i])}}")
+    tmp <- tempfile("ics_extract_")
+    utils::unzip(zips[i], files = inner[[i]], exdir = tmp)
+    for (f in file.path(tmp, inner[[i]])) {
+      stem <- gsub("[^a-zA-Z0-9_]", "_", tools::file_path_sans_ext(basename(f)))
+      tbl <- sprintf("%s_%s", info$round, stem)
+      if (!is.null(fmt$stream)) {
+        # DuckDB streams the file without loading it into R; it rejects
+        # text that is not UTF-8, so fall back to the R reader on error
+        rows <- tryCatch(
+          .atomic_write(tbl, data_dir, function(tmp) fmt$stream(f, tmp, compression)),
+          error = function(e) NULL
+        )
+        if (!is.null(rows)) {
+          n <- n + 1L
+          next
+        }
+      }
+      df <- tryCatch(fmt$read(f), error = function(e) {
+        cli::cli_alert_danger("{basename(f)}: {conditionMessage(e)}")
+        NULL
+      })
+      if (is.null(df)) next
+      .write_table(df, tbl, data_dir, compression)
+      n <- n + 1L
+    }
+    unlink(tmp, recursive = TRUE)
+  }
+  n
+}
+
+.write_table <- function(df, tbl, data_dir, compression) {
+  .atomic_write(tbl, data_dir, function(tmp) {
+    arrow::write_parquet(df, tmp, compression = compression)
+    nrow(df)
+  })
+}
+
+#' Write {tbl}.parquet via a temp file, so an interrupted write never
+#' leaves a partial table that a rerun would skip. `write(tmp)` returns
+#' the number of rows.
+#' @noRd
+.atomic_write <- function(tbl, data_dir, write) {
+  path <- file.path(data_dir, paste0(tbl, ".parquet"))
+  tmp <- paste0(path, ".tmp")
+  rows <- tryCatch(write(tmp), error = function(e) {
+    unlink(tmp)
+    stop(e)
+  })
+  file.rename(tmp, path)
+  cli::cli_alert_success("{tbl}: {format(rows, big.mark = ',')} rows")
+  invisible(rows)
+}
+
+.require <- function(pkg) {
+  github <- pkg %in% c("mospiR", "nesstarR")
+  rlang::check_installed(pkg, reason = if (github) {
+    sprintf("(install with `remotes::install_github(\"saketkc/%s\")`)", pkg)
+  })
 }

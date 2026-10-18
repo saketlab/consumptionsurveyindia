@@ -15,9 +15,9 @@ knitr::opts_chunk$set(
 )
 ```
 
-This vignette demonstrates district-level choropleth mapping of food
-expenditure patterns from the HCES 2022-23 survey. The package maps
-NSS district codes to NFHS5 GeoJSON boundaries from bharatviz.org.
+This article shows choropleth maps of food expenditure for each district in the
+HCES 2022-23 survey. The package connects NSS district codes to the NFHS5
+GeoJSON boundaries from bharatviz.org.
 
 ## Setup
 
@@ -65,7 +65,7 @@ if (nrow(state_exp) > 0 && requireNamespace("sf", quietly = TRUE)) {
 
 ## State-level: Edible oil share
 
-Which states spend the highest fraction of their food budget on edible oils?
+This map shows the share of food expenditure on edible oils for each state.
 
 ```{r oil-map}
 state_fg <- ics_consumption_by_state(
@@ -167,5 +167,5 @@ ics_disconnect(con)
 
 - State-level maps use LGD boundaries from bharatviz.org
 - District-level maps require the NFHS5 district boundary set
-- NSS district codes are mapped to NFHS5 names via the district crosswalk
-  built from DDI XML metadata + fuzzy matching + proliferation data
+- The district crosswalk connects NSS district codes to NFHS5 names. The
+  crosswalk uses DDI XML metadata, fuzzy name matches, and data on new districts.

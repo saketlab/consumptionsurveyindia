@@ -7,13 +7,15 @@
 ics_rounds()
 }
 \value{
-A tibble with columns: \code{round}, \code{period}, \code{year}, \code{format},
-\code{era}, \code{schedule}, \code{idno}, \code{description}.
+A tibble with columns: \code{round}, \code{year}, \code{period}, \code{idno},
+\code{households} (households sampled in the survey; \code{NA} where unknown),
+\code{survey} (\code{round} without the \code{-T1}/\code{-T2} schedule suffix), \code{era}.
 }
 \description{
-Returns a tibble summarising all registered NSS/HCES rounds,
-including survey period, year, data format, era classification,
-and MOSPI dataset identifier.
+Returns a tibble of all registered NSS/HCES datasets, with survey
+period, year, era classification, and MOSPI dataset identifier. The
+66th and 68th rounds each have two datasets (Type 1 and Type 2
+schedules), so there are 28 rows for 26 surveys.
 }
 \examples{
 ics_rounds()

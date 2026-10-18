@@ -10,32 +10,15 @@
   invisible(con)
 }
 
-#' Safely extract a column, returning NA if missing
-#' @param df A data frame.
-#' @param col Column name as string.
-#' @param type One of "numeric" or "integer".
-#' @noRd
-.safe_col <- function(df, col, type = c("numeric", "integer")) {
-  type <- match.arg(type)
-  if (col %in% names(df)) {
-    return(df[[col]])
-  }
-  na_val <- switch(type,
-    numeric = NA_real_,
-    integer = NA_integer_
-  )
-  rep(na_val, nrow(df))
-}
-
-#' Validate round name against registry
-#' @param round Character string round identifier.
+#' Validate round names against the registry
+#' @param round Character vector of round identifiers.
 #' @noRd
 .validate_round <- function(round) {
-  valid <- names(ICS_ROUNDS)
-  if (!round %in% valid) {
+  bad <- setdiff(round, ICS_ROUNDS$round)
+  if (length(bad) > 0L) {
     cli::cli_abort(c(
-      "Unknown round: {.val {round}}",
-      "i" = "Available rounds: {.val {valid}}"
+      "Unknown round{?s}: {.val {bad}}",
+      "i" = "Available rounds: {.val {ICS_ROUNDS$round}}"
     ))
   }
   invisible(round)

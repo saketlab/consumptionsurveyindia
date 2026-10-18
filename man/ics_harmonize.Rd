@@ -4,32 +4,47 @@
 \alias{ics_harmonize}
 \title{Harmonize consumption expenditure data}
 \usage{
-ics_harmonize(data_dir, rounds = NULL, compression = "zstd")
+ics_harmonize(data_dir, compression = "zstd")
 }
 \arguments{
-\item{data_dir}{Path to directory containing raw Parquet files from
-\code{\link[=ics_build]{ics_build()}}.}
-
-\item{rounds}{Character vector of round names to harmonize. If \code{NULL},
-harmonizes all rounds found in \code{data_dir}.}
+\item{data_dir}{Directory of Parquet files from \code{\link[=ics_build]{ics_build()}}.}
 
 \item{compression}{Parquet compression codec. Default \code{"zstd"}.}
 }
 \value{
-Invisibly returns \code{data_dir}.
+Invisibly, the path of \code{consumption.parquet}.
 }
 \description{
-Apply food item and state concordance tables to raw Parquet files
-produced by \code{\link[=ics_build]{ics_build()}}. Writes a unified \code{consumption.parquet}
-with harmonized food group codes, state names, and standardized
-column names.
+Read the food item tables that \code{\link[=ics_build]{ics_build()}} wrote, map each round's
+column names to one schema, and write \code{consumption.parquet} to
+\code{data_dir}. This is Stage 2 of the two-stage ETL.
 }
 \details{
-This is Stage 2 of the two-stage ETL pipeline.
+The per-round column mappings are in
+\code{system.file("extdata", "concordance", "harmonize_specs.csv", package = "consumptionsurveyindia")}.
+The 57th to 62nd rounds store item names, not codes; their food group
+comes from the regex patterns in \code{item_name_concordance.csv}. Subtotal
+rows of these rounds are removed.
+
+Output columns follow these rules:
+\itemize{
+\item \code{weight} is the number of households a record represents: the raw
+multiplier divided by the round's \code{weight_divisor}.
+\item \code{quantity} and \code{value} are 30-day amounts. 7-day amounts (HCES
+sections 6-7, the MMRP schedules of 66th-T2 and 68th-T2, and the Type 2
+households of the 51st-54th rounds) are multiplied by 30/7.
+\code{recall_days} keeps the original period (7 or 30).
+\item \code{hh_size} comes from the round's household table.
+\item \code{hhid} is unique within a round. Keys built from several columns are
+joined with "_".
+}
+
+\verb{data-raw/validation/} in the source repository checks the result
+against published NSS estimates.
 }
 \examples{
 \dontrun{
-# Needs raw Parquet files written by ics_build()
-ics_harmonize("path/to/consumption_parquet", rounds = "68th")
+# Needs the Parquet files written by ics_build()
+ics_harmonize("~/data/consumption_parquet")
 }
 }

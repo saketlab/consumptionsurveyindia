@@ -96,3 +96,13 @@ ics_disconnect <- function(con) {
   DBI::dbDisconnect(con, shutdown = TRUE)
   invisible(NULL)
 }
+
+#' Run one query on a throwaway in-memory DuckDB and return its result
+#' @noRd
+.duckdb_exec <- function(sql) {
+  con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  if (grepl("^\\s*SELECT", sql)) DBI::dbGetQuery(con, sql) else DBI::dbExecute(con, sql)
+}
+
+.sql_str <- function(x) paste0("'", gsub("'", "''", x), "'")

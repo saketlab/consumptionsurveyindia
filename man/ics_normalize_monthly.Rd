@@ -17,6 +17,9 @@ Numeric vector of monthly-normalized values.
 \description{
 Items with 7-day recall periods need to be multiplied by 30/7 to
 get monthly expenditure. Items with 30-day recall are unchanged.
+\code{\link[=ics_harmonize]{ics_harmonize()}} already applies this: \code{quantity} and \code{value} in
+\code{consumption.parquet} are 30-day amounts, and its \code{recall_days} column
+keeps the original period. Use this function on raw tables only.
 }
 \examples{
 # A 7-day value scaled to 30 days; 30-day values are unchanged

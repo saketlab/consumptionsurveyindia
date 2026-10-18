@@ -15,17 +15,7 @@
 #' @examples
 #' ics_nova_classification()
 ics_nova_classification <- function() {
-  path <- system.file("extdata", "concordance", "nova_classification.csv",
-    package = "consumptionsurveyindia"
-  )
-  if (!nzchar(path)) {
-    cli::cli_abort("NOVA classification file not found.")
-  }
-  utils::read.csv(path,
-    stringsAsFactors = FALSE,
-    colClasses = c(item_code = "character")
-  ) |>
-    tibble::as_tibble()
+  .read_concordance("nova_classification.csv", colClasses = c(item_code = "character"))
 }
 
 #' Query consumption by NOVA processing level
@@ -83,7 +73,6 @@ ics_consumption_by_nova <- function(con,
       FROM consumption t
       INNER JOIN nova_classification n ON n.item_code = t.item_code
       WHERE value IS NOT NULL AND weight IS NOT NULL AND weight > 0
-        AND is_subtotal = FALSE
         %s
     ),
     grouped AS (

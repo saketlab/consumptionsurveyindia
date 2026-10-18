@@ -36,16 +36,7 @@
 #' # All milk products
 #' cat[cat$category == "Milk & Milk Products", ]
 ics_item_catalogue <- function() {
-  path <- system.file("extdata", "concordance", "hces_item_catalogue.csv",
-    package = "consumptionsurveyindia"
-  )
-  if (!nzchar(path)) {
-    cli::cli_abort("Item catalogue not found. Package installation may be corrupt.")
-  }
-  utils::read.csv(path, stringsAsFactors = FALSE, colClasses = c(
-    item_code = "character"
-  )) |>
-    tibble::as_tibble()
+  .read_concordance("hces_item_catalogue.csv", colClasses = c(item_code = "character"))
 }
 
 #' Food group categories
@@ -154,6 +145,9 @@ ics_map_food_groups <- function(df, exclude_subtotals = TRUE) {
 #'
 #' Items with 7-day recall periods need to be multiplied by 30/7 to
 #' get monthly expenditure. Items with 30-day recall are unchanged.
+#' [ics_harmonize()] already applies this: `quantity` and `value` in
+#' `consumption.parquet` are 30-day amounts, and its `recall_days` column
+#' keeps the original period. Use this function on raw tables only.
 #'
 #' @param value Numeric vector of expenditure values.
 #' @param recall_days Integer vector of recall periods (7 or 30).
@@ -184,14 +178,7 @@ ics_normalize_monthly <- function(value, recall_days) {
 #' @examples
 #' ics_food_concordance(era = "post2022")
 ics_food_concordance <- function(round = NULL, era = "all") {
-  path <- system.file("extdata", "concordance", "food_items.csv",
-    package = "consumptionsurveyindia"
-  )
-  if (!nzchar(path)) {
-    cli::cli_abort("Food item concordance file not found.")
-  }
-  conc <- utils::read.csv(path, stringsAsFactors = FALSE) |>
-    tibble::as_tibble()
+  conc <- .read_concordance("food_items.csv")
   if (!is.null(round)) conc <- dplyr::filter(conc, .data$round == !!round)
   if (era != "all") conc <- dplyr::filter(conc, .data$era == !!era)
   conc
@@ -205,12 +192,7 @@ ics_food_concordance <- function(round = NULL, era = "all") {
 #' @examples
 #' ics_state_concordance()
 ics_state_concordance <- function(round = NULL) {
-  path <- system.file("extdata", "concordance", "state_codes.csv",
-    package = "consumptionsurveyindia"
-  )
-  if (!nzchar(path)) cli::cli_abort("State code concordance file not found.")
-  conc <- utils::read.csv(path, stringsAsFactors = FALSE) |>
-    tibble::as_tibble()
+  conc <- .read_concordance("state_codes.csv")
   if (!is.null(round)) conc <- dplyr::filter(conc, .data$round == !!round)
   conc
 }
@@ -225,25 +207,17 @@ ics_state_concordance <- function(round = NULL) {
 #' @examples
 #' ics_district_crosswalk()
 ics_district_crosswalk <- function() {
-  path <- system.file("extdata", "concordance", "nss_district_crosswalk.csv",
-    package = "consumptionsurveyindia"
-  )
-  if (!nzchar(path)) cli::cli_abort("District crosswalk not found.")
-  utils::read.csv(path, stringsAsFactors = FALSE) |>
-    tibble::as_tibble()
+  .read_concordance("nss_district_crosswalk.csv")
 }
 
-#' Get round metadata
-#'
-#' @return A tibble with round survey details.
-#' @export
-#' @examples
-#' ics_round_metadata()
-ics_round_metadata <- function() {
-  path <- system.file("extdata", "concordance", "round_metadata.csv",
-    package = "consumptionsurveyindia"
-  )
-  if (!nzchar(path)) cli::cli_abort("Round metadata file not found.")
-  utils::read.csv(path, stringsAsFactors = FALSE) |>
-    tibble::as_tibble()
+#' Read a bundled concordance CSV as a tibble
+#' @param file File name in `inst/extdata/concordance/`.
+#' @param ... Passed to [utils::read.csv()].
+#' @noRd
+.read_concordance <- function(file, ...) {
+  path <- system.file("extdata", "concordance", file, package = "consumptionsurveyindia")
+  if (!nzchar(path)) {
+    cli::cli_abort("Concordance file {.file {file}} not found. The package installation may be corrupt.")
+  }
+  tibble::as_tibble(utils::read.csv(path, stringsAsFactors = FALSE, ...))
 }

@@ -15,15 +15,15 @@ knitr::opts_chunk$set(
 )
 ```
 
-This vignette demonstrates the core functionality of the
-`consumptionsurveyindia` package: connecting to data, browsing
-available datasets and items, and running basic queries.
+This article shows the basic functions of the `consumptionsurveyindia`
+package. You will connect to the data, examine the datasets and items, and do
+simple queries.
 
 ## Connect to the data
 
-After running the data pipeline (`data-raw/download_all.R` through
-`data-raw/harmonize_consumption.R`), connect to the harmonised
-Parquet file:
+First, run the data pipeline (`data-raw/download_all.R` to
+`data-raw/harmonize_consumption.R`). Then connect to the harmonized Parquet
+file:
 
 ```{r connect}
 library(consumptionsurveyindia)
@@ -45,23 +45,22 @@ avail |>
   )
 ```
 
-We have **`r nrow(avail)` rounds** spanning
+The data has **`r nrow(avail)` rounds** from
 `r min(avail$round_year, na.rm = TRUE)` to
 `r max(avail$round_year, na.rm = TRUE)`, with
-`r format(sum(avail$n_records), big.mark = ",")` total item-household
-observations.
+`r format(sum(avail$n_records), big.mark = ",")` item-household records in total.
 
 ## Browse the item catalogue
 
-The package classifies food items into 13 groups based on the HCES
-questionnaire structure:
+The package puts food items into 13 groups. The groups follow the structure of
+the HCES questionnaire:
 
 ```{r food-groups}
 ics_food_groups() |>
   knitr::kable(caption = "Food group categories with item counts and recall periods")
 ```
 
-Search for specific items:
+Search for items:
 
 ```{r search}
 ics_search_items("rice")
@@ -71,7 +70,7 @@ ics_search_items("oil")
 
 ## Query a specific item across all years
 
-Track rice expenditure from 1993 to 2024:
+Show the rice expenditure from 1993 to 2024:
 
 ```{r rice-trend}
 rice <- ics_query_item(con, "rice")

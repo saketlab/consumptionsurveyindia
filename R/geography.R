@@ -36,6 +36,7 @@ ICS_STATE_CODES <- c(
   "23" = "Madhya Pradesh",
   "24" = "Gujarat",
   "25" = "Daman & Diu",
+  "26" = "Dadra & Nagar Haveli",
   "27" = "Maharashtra",
   "28" = "Andhra Pradesh",
   "29" = "Karnataka",
@@ -198,39 +199,23 @@ ics_attach_geometry <- function(df, level = c("state", "district")) {
 #' # All rounds
 #' ics_districts()
 ics_districts <- function(round = NULL) {
-  # Load district codes per round
-  codes_path <- system.file("extdata", "concordance", "district_codes_by_round.csv",
-    package = "consumptionsurveyindia"
-  )
-  if (!nzchar(codes_path)) {
-    cli::cli_abort("District crosswalk not found. Run data-raw/build_district_crosswalk.R.")
-  }
-  codes <- utils::read.csv(codes_path, stringsAsFactors = FALSE)
+  codes <- .read_concordance("district_codes_by_round.csv")
 
-  # Load district names (from DDI XML)
-  names_path <- system.file("extdata", "concordance", "district_names.csv",
-    package = "consumptionsurveyindia"
+  # District names come from the DDI XML; lookup key is state-district
+  district_names <- .read_concordance("district_names.csv")
+  district_names <- district_names[!is.na(district_names$district_name), ]
+  name_lookup <- stats::setNames(
+    district_names$district_name,
+    paste(district_names$state_code, district_names$district_code, sep = "-")
   )
-  if (nzchar(names_path)) {
-    district_names <- utils::read.csv(names_path, stringsAsFactors = FALSE)
-    district_names <- district_names[!is.na(district_names$district_name), ]
-    # Build lookup: state_code-district_code -> district_name
-    district_names$key <- paste(district_names$state_code, district_names$district_code, sep = "-")
-    name_lookup <- stats::setNames(district_names$district_name, district_names$key)
-  } else {
-    name_lookup <- character(0)
-  }
 
-  # Add district names to codes
-  codes$key <- paste(codes$state, codes$district, sep = "-")
-  codes$district_name <- unname(name_lookup[codes$key])
-  codes$key <- NULL
+  codes$district_name <- unname(name_lookup[paste(codes$state, codes$district, sep = "-")])
 
   if (!is.null(round)) {
     codes <- codes[codes$round == round, ]
   }
 
-  tibble::as_tibble(codes)
+  codes
 }
 
 #' Summary of district coverage across rounds
@@ -243,13 +228,7 @@ ics_districts <- function(round = NULL) {
 #' @examples
 #' ics_district_summary()
 ics_district_summary <- function() {
-  codes_path <- system.file("extdata", "concordance", "district_codes_by_round.csv",
-    package = "consumptionsurveyindia"
-  )
-  if (!nzchar(codes_path)) {
-    return(tibble::tibble())
-  }
-  codes <- utils::read.csv(codes_path, stringsAsFactors = FALSE)
+  codes <- .read_concordance("district_codes_by_round.csv")
 
   # Recommended GeoJSON per round year
   geojson_map <- function(year) {
@@ -294,10 +273,19 @@ ics_district_summary <- function() {
   x <- gsub("Dadra & Nagar Haveli and Daman & Diu", "Dadra & Nagar Haveli & Daman & Diu", x)
   x <- gsub("Dadra and Nagar Haveli and Daman and Diu", "Dadra & Nagar Haveli & Daman & Diu", x)
   x <- gsub("Dadra & Nagar Haveli And Daman & Diu", "Dadra & Nagar Haveli & Daman & Diu", x)
+  x <- gsub("^D & N Haveli$", "Dadra & Nagar Haveli", x)
   x <- gsub("Orissa", "Odisha", x)
   x <- gsub("Pondicherry", "Puducherry", x)
   x <- gsub("Uttaranchal", "Uttarakhand", x)
   x <- gsub("Chattisgarh", "Chhattisgarh", x)
+  # Misspellings in the 57th-62nd CSV releases
+  x <- gsub("^Chhatisgarh$", "Chhattisgarh", x)
+  x <- gsub("^Tamilnadu$", "Tamil Nadu", x)
+  x <- gsub("^Andaman & Nicob[ae]r( Is\\.?)?$", "Andaman & Nicobar Islands", x)
+  x <- gsub("^Andhra Pardesh$", "Andhra Pradesh", x)
+  x <- gsub("^Maharastra$", "Maharashtra", x)
+  x <- gsub("^Gujrat$", "Gujarat", x)
+  x <- gsub("^Pondicheri$", "Puducherry", x)
   x
 }
 

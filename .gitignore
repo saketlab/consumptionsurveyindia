@@ -1,0 +1,33 @@
+# Built data (1.3 GB+; rebuild with ics_download() / ics_build() / ics_harmonize())
+consumption_parquet/
+*.duckdb
+*.duckdb.wal
+
+# R
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+Rplots.pdf
+*.tar.gz
+*.Rcheck/
+inst/doc/
+
+# pkgdown
+docs/
+
+# Secrets (MOSPI_KEY lives in ~/.Renviron)
+.Renviron
+.env
+.env.*
+
+# Python (data-raw/validation)
+__pycache__/
+*.pyc
+
+# Local Claude Code state
+.claude/logs/
+.claude/settings.local.json
+
+# OS
+.DS_Store

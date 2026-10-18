@@ -1,0 +1,3 @@
+#!/usr/bin/env Rscript
+# NSS consumption expenditure survey data. Run `ics help`.
+consumptionsurveyindia::ics_cli()

@@ -55,12 +55,7 @@ ics_available_items <- function(con, food_group = NULL) {
 
   where <- "WHERE c.category IS NOT NULL"
   if (!is.null(food_group)) {
-    # Parameterized via string interpolation (safe: food_group is package-internal)
-    fg_escaped <- gsub("'", "''", food_group)
-    where <- paste0(where, sprintf(
-      " AND c.category IN ('%s')",
-      paste(fg_escaped, collapse = "','")
-    ))
+    where <- paste0(where, sprintf(" AND c.category IN (%s)", paste(.sql_str(food_group), collapse = ",")))
   }
 
   sql <- sprintf("
@@ -88,18 +83,7 @@ ics_available_items <- function(con, food_group = NULL) {
     return(invisible(NULL))
   }
 
-  cat_path <- system.file("extdata", "concordance", "hces_item_catalogue.csv",
-    package = "consumptionsurveyindia"
-  )
-  if (!nzchar(cat_path)) {
-    return(invisible(NULL))
-  }
-
-  catalogue <- utils::read.csv(cat_path,
-    stringsAsFactors = FALSE,
-    colClasses = c(item_code = "character")
-  )
-  DBI::dbWriteTable(con, "item_catalogue", catalogue, overwrite = TRUE)
+  DBI::dbWriteTable(con, "item_catalogue", ics_item_catalogue(), overwrite = TRUE)
   invisible(NULL)
 }
 
@@ -160,7 +144,7 @@ ics_consumption_by_state <- function(con,
       FROM consumption t
       LEFT JOIN item_catalogue c ON c.item_code = t.item_code
       WHERE value IS NOT NULL AND weight IS NOT NULL AND weight > 0
-        AND state IS NOT NULL AND is_subtotal = FALSE
+        AND state IS NOT NULL
         %s
     )
     SELECT %s AS state_name, nss_round, round_year %s,
@@ -231,7 +215,6 @@ ics_consumption_by_food_group <- function(con,
       LEFT JOIN item_catalogue c ON c.item_code = t.item_code
       WHERE value IS NOT NULL AND weight IS NOT NULL AND weight > 0
         AND COALESCE(c.category, t.food_group) IS NOT NULL
-        AND is_subtotal = FALSE
         %s
     ),
     grouped AS (

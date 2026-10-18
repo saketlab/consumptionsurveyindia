@@ -15,18 +15,18 @@ knitr::opts_chunk$set(
 )
 ```
 
-This vignette demonstrates the core research question motivating the
-`consumptionsurveyindia` package: **does household food consumption
-predict healthcare spending?** Specifically, does higher expenditure on
-edible oils, cereals, or processed foods at the state level correlate
-with higher out-of-pocket spending on cardiovascular disease?
+This article shows the main research question of the `consumptionsurveyindia`
+package. The question is: does household food consumption predict healthcare
+expenditure? We examine states. If a state has a higher expenditure on edible
+oils, cereals, or processed foods, does it also have a higher out-of-pocket
+expenditure on cardiovascular disease?
 
 ## Prerequisites
 
-This analysis requires data from two companion packages:
+This analysis uses data from two related packages:
 
-1. **consumptionsurveyindia** — food expenditure data (this package)
-2. **indiahealthsurvey** — NSS health survey data (Schedule 25.0)
+1. **consumptionsurveyindia** - food expenditure data (this package)
+2. **indiahealthsurvey** - NSS health survey data (Schedule 25.0)
 
 ```{r prereqs}
 library(consumptionsurveyindia)
@@ -95,10 +95,10 @@ linked <- inner_join(consumption_wide, health_wide, by = "state_name")
 cat(sprintf("Linked %d states with both consumption and health data\n", nrow(linked)))
 ```
 
-## Step 4: The Core Question — Oil vs CVD
+## Step 4: The Core Question - Oil vs CVD
 
-Does higher edible oil expenditure share predict higher cardiovascular
-disease hospitalization costs?
+Does a higher expenditure share on edible oil predict a higher cost for
+cardiovascular disease hospitalization?
 
 ```{r oil-cvd-scatter}
 if ("share_Edible Oil" %in% names(linked) && "health_Cardiovascular" %in% names(linked)) {
@@ -120,8 +120,8 @@ if ("share_Edible Oil" %in% names(linked) && "health_Cardiovascular" %in% names(
 
 ## Step 5: Multiple Diet-Disease Correlations
 
-Which food groups have the strongest association with which disease
-categories?
+This step finds the food groups with the strongest association to each
+disease category.
 
 ```{r correlation-heatmap}
 # Compute correlation between food group shares and disease expenditures
@@ -158,15 +158,18 @@ ggplot(cor_df, aes(x = disease, y = food_group, fill = correlation)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
-These are Pearson correlations across ~30 states with no multiple-testing correction. With 91 pairwise correlations, several will appear substantial by chance alone. Correlations should be treated as exploratory, not confirmatory.
+These are Pearson correlations for approximately 30 states. They have no correction for multiple tests. There are 91 pairwise correlations, thus some correlations will be large only by chance. Use these correlations only to explore the data. They do not confirm a result.
 
 ## Step 6: Cereals + Oil + Processed Foods → NCD Burden
 
-The literature suggests three dietary risk factors for non-communicable
-diseases: high cereal/refined carbohydrate intake, high edible oil
-consumption, and rising processed food spending.
+Published studies give three dietary risk factors for non-communicable
+diseases:
 
-**Caveat:** The NCD risk score weights (0.4 Cereals + 0.4 Oil + 0.2 Processed foods) are illustrative and not derived from epidemiological evidence or statistical modeling. Higher cereal expenditure share may simply reflect lower household income (Engel's law) rather than dietary risk. This composite should not be interpreted as a validated health risk index.
+- High intake of cereals and refined carbohydrates
+- High consumption of edible oil
+- An increase in the expenditure on processed foods.
+
+**Caveat:** The weights of the NCD risk score (0.4 Cereals + 0.4 Oil + 0.2 Processed foods) are only examples. They do not come from epidemiological evidence or from a statistical model. A higher cereal expenditure share can show a lower household income (Engel's law), not a dietary risk. Do not use this score as a validated index of health risk.
 
 ```{r ncd-risk-scatter}
 if (all(c("share_Cereals", "share_Edible Oil") %in% names(linked))) {
@@ -197,16 +200,16 @@ if (all(c("share_Cereals", "share_Edible Oil") %in% names(linked))) {
 
 ## Caveats
 
-This is an **ecological analysis** — it correlates state-level averages,
-not individual household data. Correlations do not imply causation.
-Confounders include income, urbanisation, healthcare access, and
+This is an **ecological analysis**. It correlates the averages of states,
+not the data of individual households. A correlation does not show causation.
+The confounders include income, urbanization, access to healthcare, and
 genetic predisposition.
 
-The HCES and NSS health surveys sample different households. Linkage
-is at the state level only (not household or district level).
+The HCES and the NSS health surveys use different households. The linkage
+is only at the state level. It is not at the household or district level.
 
-The HCES 2022-23 uses a different methodology than earlier rounds
-(three-visit design), so cross-era comparisons require caution.
+The HCES 2022-23 uses a different method from the rounds before it (a
+three-visit design). Be careful when you compare data from different eras.
 
 ## Cleanup
 
