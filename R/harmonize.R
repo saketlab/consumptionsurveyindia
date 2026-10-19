@@ -8,9 +8,11 @@
 #'
 #' The per-round column mappings are in
 #' `system.file("extdata", "concordance", "harmonize_specs.csv", package = "consumptionsurveyindia")`.
-#' The 57th to 62nd rounds store item names, not codes; their food group
-#' comes from the regex patterns in `item_name_concordance.csv`. Subtotal
-#' rows of these rounds are removed.
+#' Item codes differ by round. Numeric codes get `item_name` and
+#' `food_group` from the round's own list ([ics_item_codes()]); the 57th to
+#' 62nd rounds store item names, not codes, and get their food group from the
+#' regex patterns in `item_name_concordance.csv`. Subtotal rows of every
+#' round are removed.
 #'
 #' Output columns follow these rules:
 #' * `weight` is the number of households a record represents: the raw
@@ -19,6 +21,9 @@
 #'   sections 6-7, the MMRP schedules of 66th-T2 and 68th-T2, and the Type 2
 #'   households of the 51st-54th rounds) are multiplied by 30/7.
 #'   `recall_days` keeps the original period (7 or 30).
+#' * `quantity` is in the `unit` of [ics_item_codes()]; its
+#'   `quantity_factor` rescales source units (38th and 66th counts, 68th
+#'   grams and ml).
 #' * `hh_size` comes from the round's household table.
 #' * `hhid` is unique within a round. Keys built from several columns are
 #'   joined with "_".
@@ -38,6 +43,7 @@
 ics_harmonize <- function(data_dir, compression = "zstd") {
   specs <- .read_concordance("harmonize_specs.csv", na.strings = "")
   names_conc <- .read_concordance("item_name_concordance.csv")
+  items <- ics_item_codes()
   files <- sort(list.files(data_dir, pattern = "\\.parquet$"))
 
   out_path <- file.path(normalizePath(data_dir), "consumption.parquet")
@@ -49,10 +55,11 @@ ics_harmonize <- function(data_dir, compression = "zstd") {
   for (i in seq_len(nrow(specs))) {
     spec <- as.list(specs[i, ])
     needed <- .spec_cols(spec)
+    round_items <- items[items$round == spec$round, ]
     for (f in files[startsWith(files, paste0(spec$round, "_", spec$table))]) {
       df <- arrow::read_parquet(file.path(data_dir, f), col_select = dplyr::any_of(needed))
       df <- .join_household(df, spec, data_dir, files, needed)
-      out <- .extract_consumption(df, spec, f, names_conc)
+      out <- .extract_consumption(df, spec, f, names_conc, round_items)
       .consumption_write(w, out)
       total <- total + nrow(out)
       cli::cli_alert_success("{spec$round} {.file {f}}: {format(nrow(out), big.mark = ',')} rows")
@@ -82,7 +89,7 @@ ics_harmonize <- function(data_dir, compression = "zstd") {
   schema <- arrow::schema(
     nss_round = dict, round_year = arrow::int32(), era = dict,
     state = arrow::int32(), sector = arrow::int32(), district = arrow::int32(),
-    hhid = arrow::utf8(), item_code = arrow::utf8(), food_group = arrow::utf8(),
+    hhid = arrow::utf8(), item_code = arrow::utf8(), item_name = arrow::utf8(), food_group = arrow::utf8(),
     quantity = arrow::float64(), value = arrow::float64(), recall_days = arrow::int32(),
     hh_size = arrow::int32(), source_file = dict, weight = arrow::float64()
   )
@@ -109,10 +116,11 @@ ics_harmonize <- function(data_dir, compression = "zstd") {
 
 #' Map one raw table to the harmonized schema
 #'
-#' Rows without an item code, and subtotal rows of text rounds, are dropped
-#' before the columns are built.
+#' Rows without an item code, and subtotal rows, are dropped before the
+#' columns are built. `items` is the round's rows of [ics_item_codes()];
+#' codes not in it keep a factor of 1 and no name.
 #' @noRd
-.extract_consumption <- function(df, spec, source_file, names_conc) {
+.extract_consumption <- function(df, spec, source_file, names_conc, items = ics_item_codes(spec$round)) {
   get <- function(col, na = NA_character_) {
     if (is.na(col) || !col %in% names(df)) rep(na, nrow(df)) else df[[col]]
   }
@@ -122,20 +130,26 @@ ics_harmonize <- function(data_dir, compression = "zstd") {
     mapped <- .map_item_names(as.character(raw_item), names_conc)
     keep <- !is.na(mapped$name) & nzchar(mapped$name) & !mapped$is_subtotal
     food_group <- mapped$food_group[keep]
-    item_code <- mapped$name[keep]
+    item_code <- item_name <- mapped$name[keep]
+    qfac <- 1
   } else {
-    codes <- suppressWarnings(as.integer(raw_item))
-    keep <- !is.na(codes)
-    food_group <- NA_character_
-    item_code <- .on_unique(codes[keep], function(u) sprintf("%03d", u))
+    code <- .on_unique(suppressWarnings(as.integer(raw_item)), function(u) ifelse(is.na(u), NA, sprintf("%03d", u)))
+    idx <- .on_unique(code, function(u) match(u, items$item_code))
+    keep <- !is.na(code) & !(items$is_subtotal[idx] %in% TRUE)
+    item_code <- code[keep]
+    idx <- idx[keep]
+    item_name <- items$item_name[idx]
+    food_group <- items$food_group[idx]
+    qfac <- ifelse(is.na(idx), 1, items$quantity_factor[idx])
   }
   col <- function(name, na = NA_character_) get(name, na)[keep]
   info <- .round_info(spec$round)
   num <- function(x) if (is.null(x) || is.na(x)) 1 else as.numeric(x)
   recall <- .recall_days(item_code, spec$weekly_items, df[keep, , drop = FALSE])
   # 7-day amounts are scaled to 30 days, as in ics_normalize_monthly();
-  # the divisors fix implied decimals (43rd hundredths, 68th grams)
+  # the divisors fix implied decimals (43rd hundredths)
   monthly <- ifelse(recall == 7L, 30 / 7, 1)
+  qfac <- qfac / num(spec$quantity_divisor)
 
   # Codes stored as text (e.g. "R") become NA, as intended; tibble()
   # recycles the scalar columns even when no rows are kept
@@ -150,8 +164,9 @@ ics_harmonize <- function(data_dir, compression = "zstd") {
     district = as.integer(col(spec$district_col)) %% 100L,
     hhid = .hhid(df, spec$hhid_col)[keep],
     item_code = item_code,
+    item_name = item_name,
     food_group = food_group,
-    quantity = as.numeric(col(spec$quantity_col, NA_real_)) / num(spec$quantity_divisor) * monthly,
+    quantity = as.numeric(col(spec$quantity_col, NA_real_)) * qfac * monthly,
     value = as.numeric(col(spec$value_col, NA_real_)) / num(spec$value_divisor) * monthly,
     recall_days = recall,
     hh_size = as.integer(col(spec$hh_size_col, NA_integer_)),

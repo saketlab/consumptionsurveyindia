@@ -43,7 +43,7 @@ ics_available_data <- function(con) {
 #'
 #' @param con A DBI connection from [ics_connect()].
 #' @param food_group Optional filter to a specific food group.
-#' @return A tibble with item_code, food_group, n_rounds, rounds.
+#' @return A tibble with item_code, item_name, food_group, n_rounds, rounds.
 #' @export
 #' @examples
 #' con <- ics_connect(ics_example_dir())
@@ -51,57 +51,52 @@ ics_available_data <- function(con) {
 #' ics_disconnect(con)
 ics_available_items <- function(con, food_group = NULL) {
   .check_con(con)
-  .ensure_catalogue_table(con)
 
-  where <- "WHERE c.category IS NOT NULL"
+  where <- paste("WHERE food_group IS NOT NULL AND", .food_rows())
   if (!is.null(food_group)) {
-    where <- paste0(where, sprintf(" AND c.category IN (%s)", paste(.sql_str(food_group), collapse = ",")))
+    where <- paste0(where, sprintf(" AND food_group IN (%s)", paste(.sql_str(food_group), collapse = ",")))
   }
 
+  # A code means different items in different rounds, so rows are code + name
   sql <- sprintf("
-    SELECT c.item_code, c.category AS food_group,
-           COUNT(DISTINCT t.nss_round) AS n_rounds,
+    SELECT item_code, item_name, food_group,
+           COUNT(DISTINCT nss_round) AS n_rounds,
            COUNT(*) AS n_records,
-           STRING_AGG(DISTINCT t.nss_round, ', ' ORDER BY t.nss_round) AS rounds
-    FROM consumption t
-    LEFT JOIN item_catalogue c ON c.item_code = t.item_code
+           STRING_AGG(DISTINCT nss_round, ', ' ORDER BY nss_round) AS rounds
+    FROM consumption
     %s
-    GROUP BY c.item_code, c.category
-    ORDER BY c.category, n_rounds DESC
+    GROUP BY item_code, item_name, food_group
+    ORDER BY food_group, n_rounds DESC
   ", where)
 
   DBI::dbGetQuery(con, sql) |> tibble::as_tibble()
 }
 
-# ---------------------------------------------------------------------------
-# Internal: register item catalogue as DuckDB table for SQL joins
-# ---------------------------------------------------------------------------
-
-.ensure_catalogue_table <- function(con) {
-  existing <- DBI::dbListTables(con)
-  if ("item_catalogue" %in% existing) {
-    return(invisible(NULL))
-  }
-
-  DBI::dbWriteTable(con, "item_catalogue", ics_item_catalogue(), overwrite = TRUE)
-  invisible(NULL)
+# Block 5 of pre-2022 rounds also holds non-food items
+.food_rows <- function() {
+  sprintf("food_group NOT IN (%s)", paste(.sql_str(ICS_NON_FOOD_GROUPS), collapse = ","))
 }
 
 # ---------------------------------------------------------------------------
 # State name SQL expression
 # ---------------------------------------------------------------------------
 
-.state_name_case <- function() {
-  # Build a SQL CASE expression for state code -> name
-  pairs <- paste(
-    sprintf(
-      "WHEN state = %s THEN '%s'",
-      names(ICS_STATE_CODES),
-      gsub("'", "''", ICS_STATE_CODES)
-    ),
-    collapse = " "
-  )
-  paste("CASE", pairs, "ELSE NULL END")
+# state codes differ by round; correlated lookup on the enclosing query's nss_round + state
+.state_name_case <- function(con) {
+  .ensure_state_codes(con)
+  "(SELECT sc_name FROM ics_state_codes WHERE sc_round = nss_round AND sc_code = state)"
+}
+
+.ensure_state_codes <- function(con) {
+  if (!"ics_state_codes" %in% DBI::dbListTables(con)) {
+    sc <- ics_state_concordance()
+    duckdb::duckdb_register(con, "ics_state_codes", data.frame(
+      sc_round = sc$round,
+      sc_code = as.integer(sc$original_code),
+      sc_name = sc$state_name
+    ))
+  }
+  invisible(con)
 }
 
 # ---------------------------------------------------------------------------
@@ -110,12 +105,19 @@ ics_available_items <- function(con, food_group = NULL) {
 
 #' Consumption expenditure by state
 #'
+#' Food expenditure per person per 30 days by State: the weighted sum of the
+#' value of food over households, divided by the weighted number of persons
+#' of all households of the State (survey weights, as in the NSS reports).
+#'
 #' @param con A DBI connection from [ics_connect()].
 #' @param round Optional round filter.
 #' @param era Optional era filter.
 #' @param by_food_group Logical; break down by food group.
-#' @param min_obs Minimum observations per group. Default 30.
-#' @return A tibble.
+#' @param min_obs Minimum number of sample households reporting. Default 30.
+#' @return A tibble with `state_name`, `nss_round`, `round_year` (and
+#'   `food_group`), `value_per_capita` (Rs per person per 30 days),
+#'   `total_value` (weighted, Rs per 30 days) and `n` (sample households
+#'   reporting).
 #' @export
 #' @examples
 #' con <- ics_connect(ics_example_dir())
@@ -127,35 +129,31 @@ ics_consumption_by_state <- function(con,
                                      by_food_group = FALSE,
                                      min_obs = 30L) {
   .check_con(con)
-  .ensure_catalogue_table(con)
 
-  state_expr <- .state_name_case()
+  state_expr <- .state_name_case(con)
 
-  fg_col <- if (by_food_group) ", food_group" else ""
+  fg_col <- if (by_food_group) ", t.food_group" else ""
   fg_alias <- if (by_food_group) ", food_group" else ""
 
   where <- .build_where(round, era)
 
   sql <- sprintf("
-    WITH base AS (
-      SELECT state, nss_round, round_year,
-             COALESCE(c.category, t.food_group) AS food_group,
-             value, weight
-      FROM consumption t
-      LEFT JOIN item_catalogue c ON c.item_code = t.item_code
-      WHERE value IS NOT NULL AND weight IS NOT NULL AND weight > 0
-        AND state IS NOT NULL
-        %s
+    WITH %s,
+    num AS (
+      SELECT t.nss_round, hh.state %s,
+             SUM(t.value * hh.w) AS total_value,
+             COUNT(DISTINCT t.hhid) AS n
+      FROM consumption t JOIN hh USING (nss_round, hhid)
+      WHERE t.value IS NOT NULL AND %s %s
+      GROUP BY ALL
     )
     SELECT %s AS state_name, nss_round, round_year %s,
-           SUM(value * weight) / NULLIF(SUM(weight), 0) AS mean_value,
-           SUM(value * weight) AS total_value,
-           COUNT(*) AS n
-    FROM base
-    GROUP BY state, nss_round, round_year %s
-    HAVING COUNT(*) >= %d
+           total_value / persons AS value_per_capita,
+           total_value, n
+    FROM num JOIN den USING (nss_round, state)
+    WHERE n >= %d
     ORDER BY round_year, state_name
-  ", where, state_expr, fg_alias, fg_col, min_obs)
+  ", .households_sql(where, "state"), fg_col, .food_rows(), where, state_expr, fg_alias, min_obs)
 
   DBI::dbGetQuery(con, sql) |> tibble::as_tibble()
 }
@@ -179,15 +177,13 @@ ics_consumption_by_food_group <- function(con,
                                           era = "all",
                                           food_group = NULL) {
   .check_con(con)
-  .ensure_catalogue_table(con)
   by <- match.arg(by)
 
-  state_expr <- .state_name_case()
+  state_expr <- .state_name_case(con)
   where <- .build_where(round, era)
 
   if (!is.null(food_group)) {
-    fg_escaped <- gsub("'", "''", paste(food_group, collapse = "','"))
-    where <- paste0(where, sprintf(" AND COALESCE(c.category, t.food_group) IN ('%s')", fg_escaped))
+    where <- paste0(where, sprintf(" AND food_group IN (%s)", paste(.sql_str(food_group), collapse = ",")))
   }
 
   group_extra <- switch(by,
@@ -209,12 +205,11 @@ ics_consumption_by_food_group <- function(con,
   sql <- sprintf("
     WITH base AS (
       SELECT nss_round, round_year, t.state, t.sector,
-             COALESCE(c.category, t.food_group) AS food_group,
+             food_group,
              value, weight
       FROM consumption t
-      LEFT JOIN item_catalogue c ON c.item_code = t.item_code
       WHERE value IS NOT NULL AND weight IS NOT NULL AND weight > 0
-        AND COALESCE(c.category, t.food_group) IS NOT NULL
+        AND food_group IS NOT NULL AND %s
         %s
     ),
     grouped AS (
@@ -232,19 +227,29 @@ ics_consumption_by_food_group <- function(con,
            ) AS spending_share
     FROM grouped
     ORDER BY round_year, spending_share DESC
-  ", where, col_extra, group_extra, alias_extra, alias_extra)
+  ", .food_rows(), where, col_extra, group_extra, alias_extra, alias_extra)
 
   DBI::dbGetQuery(con, sql) |> tibble::as_tibble()
 }
 
 #' Query consumption by specific item
 #'
+#' Per capita consumption of the items matching `item`, with survey weights:
+#' weighted sums over households divided by the weighted number of persons
+#' of all households of the group, as in the NSS reports.
+#'
 #' @param con A DBI connection from [ics_connect()].
 #' @param item Item name or code.
 #' @param round Optional round filter.
 #' @param era Optional era filter.
 #' @param by One of `"round"`, `"state"`, or `"sector"`.
-#' @return A tibble with expenditure data.
+#' @return A tibble with `nss_round`, `round_year` (and `state_name` or
+#'   `sector_label`; `item_name` and `food_group` for a code),
+#'   `value_per_capita` (Rs per person per 30 days), `qty_per_capita`
+#'   (quantity per person per 30 days, in each item's unit: pass a code to
+#'   get one item), `pct_households` (weighted percent of households
+#'   reporting the item), `total_value` and `n` (sample households
+#'   reporting).
 #' @export
 #' @examples
 #' con <- ics_connect(ics_example_dir())
@@ -257,64 +262,64 @@ ics_query_item <- function(con,
                            era = "all",
                            by = c("round", "state", "sector")) {
   .check_con(con)
-  .ensure_catalogue_table(con)
   by <- match.arg(by)
 
   item_lower <- tolower(trimws(item))
   is_code <- !is.na(suppressWarnings(as.integer(item)))
 
-  # Build item filter
+  # codes differ by round; names match through each round's code list (text rounds: item column)
   if (is_code) {
     code_padded <- formatC(as.integer(item), width = 3, flag = "0")
-    cat_rows <- ics_item_catalogue()
-    cat_match <- cat_rows[cat_rows$item_code == code_padded, ]
-    name_pat <- if (nrow(cat_match) > 0 && !is.na(cat_match$item_name[1])) tolower(cat_match$item_name[1]) else ""
-    # Match numeric code OR text name (for text-based rounds)
-    item_where <- sprintf(
-      "(t.item_code = '%s' OR LOWER(t.item_code) LIKE '%%%s%%')",
-      code_padded, gsub("'", "''", name_pat)
-    )
+    item_where <- sprintf("t.item_code = '%s'", code_padded)
   } else {
-    cat_rows <- ics_item_catalogue()
-    matching_codes <- cat_rows$item_code[grepl(item_lower, tolower(cat_rows$item_name), fixed = TRUE)]
-    if (length(matching_codes) > 0) {
-      codes_sql <- paste(sprintf("'%s'", matching_codes), collapse = ",")
-      item_where <- sprintf(
-        "(t.item_code IN (%s) OR LOWER(t.item_code) LIKE '%%%s%%')",
-        codes_sql, gsub("'", "''", item_lower)
-      )
-    } else {
-      item_where <- sprintf("LOWER(t.item_code) LIKE '%%%s%%'", gsub("'", "''", item_lower))
-    }
+    pat <- .sql_str(paste0("%", item_lower, "%"))
+    item_where <- sprintf("LOWER(item_name) LIKE %s", pat)
   }
+  name_col <- if (is_code) ", ANY_VALUE(it.item_name) AS item_name, ANY_VALUE(it.food_group) AS food_group" else ""
 
   where <- .build_where(round, era)
-  state_expr <- .state_name_case()
+  state_expr <- .state_name_case(con)
 
-  group_cols <- switch(by,
-    round  = "nss_round, round_year",
-    state  = sprintf("nss_round, round_year, %s", state_expr),
-    sector = "nss_round, round_year, CASE WHEN sector = 1 THEN 'Rural' WHEN sector = 2 THEN 'Urban' ELSE NULL END"
+  key <- switch(by,
+    round = NULL,
+    state = "state",
+    sector = "sector_label"
   )
+  key_by <- paste(c("nss_round", key), collapse = ", ")
   select_extra <- switch(by,
     round  = "",
     state  = sprintf(", %s AS state_name", state_expr),
-    sector = ", CASE WHEN sector = 1 THEN 'Rural' WHEN sector = 2 THEN 'Urban' ELSE NULL END AS sector_label"
+    sector = ", sector_label"
   )
 
-  sql <- sprintf("
-    SELECT nss_round, round_year %s,
-           SUM(value * weight) / NULLIF(SUM(weight), 0) AS mean_value,
-           SUM(quantity * weight) / NULLIF(SUM(CASE WHEN quantity IS NOT NULL THEN weight ELSE 0 END), 0) AS mean_qty,
-           SUM(value * weight) AS total_value,
-           COUNT(*) AS n
-    FROM consumption t
-    WHERE value IS NOT NULL AND weight IS NOT NULL AND weight > 0
-      AND %s
-      %s
-    GROUP BY %s
-    ORDER BY round_year
-  ", select_extra, item_where, where, group_cols)
+  sql <- sprintf(
+    "
+    WITH %s,
+    it AS (
+      SELECT nss_round, hhid, SUM(value) AS v, SUM(quantity) AS q,
+             ANY_VALUE(item_name) AS item_name, ANY_VALUE(food_group) AS food_group
+      FROM consumption t
+      WHERE value IS NOT NULL AND %s %s
+      GROUP BY nss_round, hhid
+    ),
+    num AS (
+      SELECT %s, SUM(it.v * hh.w) AS total_value, SUM(it.q * hh.w) AS total_qty,
+             SUM(hh.w) AS w_reporting, COUNT(*) AS n %s
+      FROM it JOIN hh USING (nss_round, hhid)
+      GROUP BY %s
+    )
+    SELECT nss_round, round_year %s %s,
+           total_value / persons AS value_per_capita,
+           total_qty / persons AS qty_per_capita,
+           100 * w_reporting / households_w AS pct_households,
+           total_value, n
+    FROM num JOIN den USING (%s)
+    ORDER BY round_year %s
+  ", .households_sql(where, key), item_where, where,
+    paste0("hh.", c("nss_round", key), collapse = ", "), name_col, paste0("hh.", c("nss_round", key), collapse = ", "),
+    select_extra, if (is_code) ", item_name, food_group" else "",
+    key_by, if (is.null(key)) "" else paste(",", if (by == "state") "state_name" else key)
+  )
 
   result <- DBI::dbGetQuery(con, sql) |> tibble::as_tibble()
 
@@ -322,19 +327,25 @@ ics_query_item <- function(con,
     cli::cli_warn("No records found for item {.val {item}}.")
   }
   result$item <- item
+  if (is_code && length(unique(stats::na.omit(result$food_group))) > 1) {
+    cli::cli_warn("Code {.val {code_padded}} is a different item in different rounds; see {.col item_name}.")
+  }
   result
 }
 
 #' Search available food items
 #'
 #' @param keyword Search string.
-#' @return A tibble of matching items.
+#' @param round Optional round name(s) to search in.
+#' @return A tibble of matching items, one row per round and code (see
+#'   [ics_item_codes()]).
 #' @export
 #' @examples
-#' ics_search_items("milk")
-ics_search_items <- function(keyword) {
-  cat <- ics_item_catalogue()
-  cat[grepl(tolower(keyword), tolower(cat$item_name), fixed = TRUE), ]
+#' ics_search_items("egg")
+#' ics_search_items("milk", round = "HCES-2022-23")
+ics_search_items <- function(keyword, round = NULL) {
+  items <- ics_item_codes(round)
+  items[grepl(tolower(keyword), tolower(items$item_name), fixed = TRUE), ]
 }
 
 #' Expenditure shares summary
@@ -349,6 +360,24 @@ ics_search_items <- function(keyword) {
 #' ics_disconnect(con)
 ics_expenditure_shares <- function(con, era = "all") {
   ics_consumption_by_food_group(con, by = "round", era = era)
+}
+
+# weighted persons and households by round: per capita denominators, as in NSS reports
+.households_sql <- function(where, key = NULL) {
+  by <- paste(c("nss_round", "round_year", key), collapse = ", ")
+  sprintf("
+    hh AS (
+      SELECT nss_round, hhid, ANY_VALUE(round_year) AS round_year, ANY_VALUE(state) AS state,
+             CASE ANY_VALUE(sector) WHEN 1 THEN 'Rural' WHEN 2 THEN 'Urban' END AS sector_label,
+             ANY_VALUE(weight) AS w, ANY_VALUE(hh_size) AS s
+      FROM consumption t
+      WHERE weight > 0 AND hh_size > 0 %s
+      GROUP BY nss_round, hhid
+    ),
+    den AS (
+      SELECT %s, SUM(s * w) AS persons, SUM(w) AS households_w
+      FROM hh GROUP BY %s
+    )", where, by, by)
 }
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,159 @@
+item_name_pattern,food_group,is_subtotal
+s\.\s?t\.\s*\(|sub-total\s*\(,Non-food,TRUE
+^rice,Cereals,FALSE
+^wheat,Cereals,FALSE
+^chira,Cereals,FALSE
+^khoi,Cereals,FALSE
+^muri,Cereals,FALSE
+^maida,Cereals,FALSE
+^suji,Cereals,FALSE
+^sewai,Cereals,FALSE
+^bread,Cereals,FALSE
+^jowar,Cereals,FALSE
+^bajra,Cereals,FALSE
+^maize,Cereals,FALSE
+^barley,Cereals,FALSE
+^ragi,Cereals,FALSE
+^small millets,Cereals,FALSE
+^other cereal,Cereals,FALSE
+^cereal substitutes,Cereals,FALSE
+^tapioca,Cereals,FALSE
+^jackfruit seed,Cereals,FALSE
+^other wheat,Cereals,FALSE
+cereal.*s\.t\.|cereal.*sub-total,Cereals,TRUE
+^arhar,Pulses,FALSE
+^gram,Pulses,FALSE
+^moong,Pulses,FALSE
+^masur,Pulses,FALSE
+^urd$|^Urd$,Pulses,FALSE
+^peas$|^Peas$,Pulses,FALSE
+^khesari,Pulses,FALSE
+^besan,Pulses,FALSE
+^soyabean,Pulses,FALSE
+^other pulse,Pulses,FALSE
+pulse.*s\.t\.|pulse.*sub-total,Pulses,TRUE
+^milk.*liquid|^milk.*litre,Milk & Milk Products,FALSE
+^baby food,Milk & Milk Products,FALSE
+^milk.*condensed|^milk.*powder,Milk & Milk Products,FALSE
+^curd,Milk & Milk Products,FALSE
+^ghee,Milk & Milk Products,FALSE
+^butter$,Milk & Milk Products,FALSE
+^ice.cream,Milk & Milk Products,FALSE
+^other milk,Milk & Milk Products,FALSE
+milk.*s\.t\.|milk.*sub-total,Milk & Milk Products,TRUE
+^salt$,Sugar & Salt,FALSE
+^sugar,Sugar & Salt,FALSE
+^gur|^jaggery,Sugar & Salt,FALSE
+^candy|^misri,Sugar & Salt,FALSE
+^honey,Sugar & Salt,FALSE
+sugar.*s\.t\.|sugar.*sub-total,Sugar & Salt,TRUE
+^vanaspati|^margarine,Edible Oil,FALSE
+^mustard oil,Edible Oil,FALSE
+^groundnut oil,Edible Oil,FALSE
+^coconut oil,Edible Oil,FALSE
+^refined oil|^soyabean oil|^palm oil|^sunflower,Edible Oil,FALSE
+^other edible oil,Edible Oil,FALSE
+edible oil.*s\.t\.|oil.*sub-total,Edible Oil,TRUE
+^egg,"Egg, Fish & Meat",FALSE
+^fish.*fresh|^fish.*prawn|^prawn,"Egg, Fish & Meat",FALSE
+^fish.*dry,"Egg, Fish & Meat",FALSE
+^goat|^mutton,"Egg, Fish & Meat",FALSE
+^beef|^buffalo,"Egg, Fish & Meat",FALSE
+^pork,"Egg, Fish & Meat",FALSE
+^chicken,"Egg, Fish & Meat",FALSE
+^other.*meat|^others.*birds|^others.*crab,"Egg, Fish & Meat",FALSE
+meat.*s\.t\.|egg.*s\.t\.,"Egg, Fish & Meat",TRUE
+^potato,Vegetables,FALSE
+^onion,Vegetables,FALSE
+^tomato,Vegetables,FALSE
+^brinjal,Vegetables,FALSE
+^radish,Vegetables,FALSE
+^carrot,Vegetables,FALSE
+^turnip,Vegetables,FALSE
+^cauliflower,Vegetables,FALSE
+^cabbage,Vegetables,FALSE
+^palak|^leafy,Vegetables,FALSE
+^pumpkin,Vegetables,FALSE
+^gourd|^parwal|^jhinga|^snake,Vegetables,FALSE
+^arum,Vegetables,FALSE
+^capsicum,Vegetables,FALSE
+^beet,Vegetables,FALSE
+^beans$|^french beans,Vegetables,FALSE
+^okra|^bhindi,Vegetables,FALSE
+^plantain.*green|^papaya.*green|^jackfruit.*green,Vegetables,FALSE
+^sweet potato,Vegetables,FALSE
+^other vegetable,Vegetables,FALSE
+vegetable.*s\.t\.|vegetable.*sub-total,Vegetables,TRUE
+^jackfruit$,Fruits (Fresh),FALSE
+^banana,Fruits (Fresh),FALSE
+^mango,Fruits (Fresh),FALSE
+^apple,Fruits (Fresh),FALSE
+^grape,Fruits (Fresh),FALSE
+^orange|^mausambi|^mosambi,Fruits (Fresh),FALSE
+^guava,Fruits (Fresh),FALSE
+^papaya$,Fruits (Fresh),FALSE
+^pineapple,Fruits (Fresh),FALSE
+^watermelon|^musk.melon,Fruits (Fresh),FALSE
+^lemon|^citrus,Fruits (Fresh),FALSE
+^coconut.*no|^coconut.*green,Fruits (Fresh),FALSE
+^pears|^naspati,Fruits (Fresh),FALSE
+^berries,Fruits (Fresh),FALSE
+^lichi|^litchi,Fruits (Fresh),FALSE
+^other.*fruit,Fruits (Fresh),FALSE
+fruit.*s\.t\.|fruit.*sub-total,Fruits (Fresh),TRUE
+^coconut.*copra|^copra,Fruits (Dry),FALSE
+^groundnut$,Fruits (Dry),FALSE
+^cashew,Fruits (Dry),FALSE
+^walnut,Fruits (Dry),FALSE
+^almond,Fruits (Dry),FALSE
+^raisin|^kishmish,Fruits (Dry),FALSE
+^date,Fruits (Dry),FALSE
+^other.*nut|^other.*dry,Fruits (Dry),FALSE
+dry fruit.*s\.t\.|dry.*sub-total,Fruits (Dry),TRUE
+^turmeric,Spices,FALSE
+^black pepper|^pepper,Spices,FALSE
+^chilli.*dry|^dry chilli,Spices,FALSE
+^tamarind,Spices,FALSE
+^ginger,Spices,FALSE
+^garlic,Spices,FALSE
+^curry powder,Spices,FALSE
+^cumin|^jeera,Spices,FALSE
+^coriander,Spices,FALSE
+^other spice,Spices,FALSE
+^oilseeds,Spices,FALSE
+spice.*s\.t\.|spice.*sub-total,Spices,TRUE
+^tea.*cup|^tea.*leaf,Beverages,FALSE
+^coffee.*cup|^coffee.*powder,Beverages,FALSE
+^mineral water,Beverages,FALSE
+^cold beverage|^fruit juice|^fruit beverage,Beverages,FALSE
+^other beverage,Beverages,FALSE
+beverage.*s\.t\.|beverage.*sub-total,Beverages,TRUE
+^cooked meal|^prepared meal,Served Processed Food,FALSE
+^cooked snack|^salted refreshment|^singara,Served Processed Food,FALSE
+served.*s\.t\.|served.*sub-total,Served Processed Food,TRUE
+^biscuit,Packaged Processed Food,FALSE
+^cake|^pastry,Packaged Processed Food,FALSE
+^prepared sweet,Packaged Processed Food,FALSE
+^pickle,Packaged Processed Food,FALSE
+^sauce|^jam|^jelly,Packaged Processed Food,FALSE
+^chocolate|^toffee|^candy bar,Packaged Processed Food,FALSE
+^noodle|^chips|^wafer,Packaged Processed Food,FALSE
+^other packaged|^other processed,Packaged Processed Food,FALSE
+packaged.*s\.t\.|packaged.*sub-total,Packaged Processed Food,TRUE
+^pan.*leaf|^lime|^pan.*finished|^supari|^tobacco|^bidi|^cigarette|^snuff|^hookah|^zarda|^kimam|^cheroot|^gutka,Pan Tobacco & Intoxicants,FALSE
+^toddy|^country liquor|^beer|^foreign liquor|^other intoxicant,Pan Tobacco & Intoxicants,FALSE
+^ganja|^bhang,Pan Tobacco & Intoxicants,FALSE
+intoxicant.*s\.t\.|tobacco.*s\.t\.,Pan Tobacco & Intoxicants,TRUE
+^cucumber,Vegetables,FALSE
+^bitter gourd|^karela,Vegetables,FALSE
+^lady.*finger|^okra|^bhindi,Vegetables,FALSE
+^chilli.*green|^green chilli|^chillis.*green,Vegetables,FALSE
+^edible oil.*other|^other edible oil,Edible Oil,FALSE
+^other rice,Cereals,FALSE
+^leaf tobacco,Pan Tobacco & Intoxicants,FALSE
+^other tobacco,Pan Tobacco & Intoxicants,FALSE
+^katha,Pan Tobacco & Intoxicants,FALSE
+^other ingredient.*pan,Pan Tobacco & Intoxicants,FALSE
+^kharbooza|^musk.melon,Fruits (Fresh),FALSE
+^leechi|^lichi|^litchi,Fruits (Fresh),FALSE
+^ice$,Beverages,FALSE

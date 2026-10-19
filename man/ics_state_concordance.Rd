@@ -10,10 +10,22 @@ ics_state_concordance(round = NULL)
 \item{round}{Optional round name to filter to.}
 }
 \value{
-A tibble.
+A tibble with columns \code{round}, \code{original_code} (the \code{state}
+value in \code{consumption}), \code{harmonized_code} (the census code of the
+state, see \link{ICS_STATE_CODES}; 30 for "Goa, Daman & Diu" in the 38th and
+43rd rounds) and \code{state_name}. A state that was later split keeps its
+name: Bihar before the 56th round includes Jharkhand.
 }
 \description{
-Get state code concordance table
+NSS state codes differ by round. The 38th-56th rounds use alphabetical
+code lists, which changed in the 44th, 49th and 56th rounds; the 57th-68th
+rounds use census 2001 codes; HCES 2022-23 and 2023-24 add 36 Telangana
+and 37 Ladakh and use 25 for the merged Dadra & Nagar Haveli and Daman &
+Diu. Each row maps the \code{state} value of one round in \code{consumption} to a
+name. The query functions that return \code{state_name} join on round and code
+through this table. Built by \code{data-raw/build_state_codes.R} from the NSS
+state code lists, and checked against published state estimates by
+\code{data-raw/validation/validate_states.R}.
 }
 \examples{
 ics_state_concordance()

@@ -42,7 +42,7 @@ ics_table <- function(con, table) {
 ics_tables <- function(con) {
   .check_con(con)
   all_tbls <- DBI::dbListTables(con)
-  # Exclude metadata tables from the labels database
-  exclude <- c("meta_variable_labels", "meta_value_labels")
+  # labels.duckdb metadata and the state concordance registered by state queries
+  exclude <- c("meta_variable_labels", "meta_value_labels", "ics_state_codes")
   setdiff(all_tbls, exclude)
 }

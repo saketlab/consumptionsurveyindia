@@ -61,21 +61,51 @@ ics_food_groups <- function() {
     )
 }
 
+# Block 5 non-food groups of pre-2022 rounds; HCES has none
+ICS_NON_FOOD_GROUPS <- c("Pan Tobacco & Intoxicants", "Fuel & Light", "Non-food")
+
+#' Item codes of each round
+#'
+#' Item codes differ between rounds: 190 is potato in the 56th round,
+#' vanaspati in the 66th and eggs from the 68th. This table gives each
+#' numeric-code round its own code list, read from the round's schedule,
+#' report or DDI (`data-raw/build_item_codes.R`). The 57th-62nd rounds store
+#' item names, not codes, and are not in it.
+#'
+#' @param round Optional round name(s) to filter to.
+#' @return A tibble with columns `round`, `item_code`, `item_name`, `unit`
+#'   (unit of the harmonized `quantity`), `food_group`, `is_subtotal` and
+#'   `source` (document and page).
+#' @export
+#' @examples
+#' items <- ics_item_codes()
+#' # Code 190 across rounds
+#' items[items$item_code == "190", c("round", "item_name")]
+ics_item_codes <- function(round = NULL) {
+  items <- .read_concordance("item_codes_by_round.csv", colClasses = c(item_code = "character"), na.strings = "")
+  if (is.null(round)) {
+    return(items)
+  }
+  .validate_round(round)
+  items[items$round %in% round, ]
+}
+
 #' Subtotal item codes to exclude from analysis
 #'
 #' Returns the item codes that represent sub-totals (e.g., 129 = cereals
-#' sub-total, 159 = pulses sub-total). These should be excluded when
-#' computing aggregates to avoid double-counting.
+#' sub-total). These should be excluded when computing aggregates to avoid
+#' double-counting. The codes differ by round: 189 is the edible oil
+#' sub-total in the 68th round but salt in the 66th.
 #'
+#' @param round Round name. Default HCES 2022-23.
 #' @return Character vector of subtotal item codes.
 #' @export
 #' @examples
 #' ics_subtotal_codes()
-ics_subtotal_codes <- function() {
-  c(
-    "129", "139", "159", "169", "179", "189", "199",
-    "219", "239", "249", "269", "279", "289", "299"
-  )
+#' ics_subtotal_codes("66th-T1")
+ics_subtotal_codes <- function(round = "HCES-2022-23") {
+  items <- ics_item_codes(round)
+  items$item_code[items$is_subtotal]
 }
 
 # ---------------------------------------------------------------------------
@@ -84,8 +114,9 @@ ics_subtotal_codes <- function() {
 
 #' Classify item codes to food groups
 #'
-#' Map item codes to their Level-1 food group category using the
-#' [ics_item_catalogue()]. This is a lookup-based classification,
+#' Map HCES 2022-23 item codes to their Level-1 food group category using
+#' the [ics_item_catalogue()]. Codes of other rounds mean other items; use
+#' [ics_item_codes()] for them. This is a lookup-based classification,
 #' NOT numeric-range-based, because HCES item codes are organized by
 #' questionnaire section, not by food group.
 #'
@@ -108,7 +139,9 @@ ics_classify_items <- function(item_codes) {
 #'
 #' Adds `item_name`, `food_group`, `section`, and `recall_days` columns
 #' to a data frame containing an `item_code` column. Also flags subtotal
-#' rows.
+#' rows. Codes are looked up in each row's round ([ics_item_codes()]), read
+#' from an `nss_round` column, or HCES 2022-23 without one; `section` and
+#' `recall_days` are `NA` outside HCES.
 #'
 #' @param df A data frame with an `item_code` column.
 #' @param exclude_subtotals If `TRUE` (default), remove subtotal rows.
@@ -118,18 +151,24 @@ ics_classify_items <- function(item_codes) {
 #' df <- data.frame(item_code = c("102", "003", "170", "129"))
 #' ics_map_food_groups(df)
 #' ics_map_food_groups(df, exclude_subtotals = FALSE)
+#' # 190 is potato in the 56th round, eggs in HCES
+#' ics_map_food_groups(data.frame(nss_round = c("56th", "HCES-2022-23"), item_code = "190"))
 ics_map_food_groups <- function(df, exclude_subtotals = TRUE) {
-  cat <- ics_item_catalogue()
-
-  # Ensure item_code is zero-padded character
   codes <- formatC(as.integer(df$item_code), width = 3, flag = "0")
+  rounds <- if ("nss_round" %in% names(df)) as.character(df$nss_round) else rep("HCES-2022-23", nrow(df))
 
-  idx <- match(codes, cat$item_code)
-  df$item_name <- cat$item_name[idx]
-  df$food_group <- cat$category[idx]
-  df$section <- cat$section[idx]
-  df$recall_days <- cat$recall_days[idx]
-  df$is_subtotal <- codes %in% ics_subtotal_codes()
+  items <- ics_item_codes()
+  idx <- match(paste(rounds, codes), paste(items$round, items$item_code))
+  df$item_name <- items$item_name[idx]
+  df$food_group <- items$food_group[idx]
+  df$is_subtotal <- items$is_subtotal[idx] %in% TRUE
+
+  # Sections and recall periods exist for the HCES catalogue codes only
+  cat <- ics_item_catalogue()
+  hces <- ICS_ROUNDS$era[match(rounds, ICS_ROUNDS$round)] %in% "post2022"
+  cidx <- ifelse(hces, match(codes, cat$item_code), NA_integer_)
+  df$section <- cat$section[cidx]
+  df$recall_days <- cat$recall_days[cidx]
 
   if (exclude_subtotals) {
     df <- df[!df$is_subtotal, ]
@@ -186,8 +225,22 @@ ics_food_concordance <- function(round = NULL, era = "all") {
 
 #' Get state code concordance table
 #'
+#' NSS state codes differ by round. The 38th-56th rounds use alphabetical
+#' code lists, which changed in the 44th, 49th and 56th rounds; the 57th-68th
+#' rounds use census 2001 codes; HCES 2022-23 and 2023-24 add 36 Telangana
+#' and 37 Ladakh and use 25 for the merged Dadra & Nagar Haveli and Daman &
+#' Diu. Each row maps the `state` value of one round in `consumption` to a
+#' name. The query functions that return `state_name` join on round and code
+#' through this table. Built by `data-raw/build_state_codes.R` from the NSS
+#' state code lists, and checked against published state estimates by
+#' `data-raw/validation/validate_states.R`.
+#'
 #' @param round Optional round name to filter to.
-#' @return A tibble.
+#' @return A tibble with columns `round`, `original_code` (the `state`
+#'   value in `consumption`), `harmonized_code` (the census code of the
+#'   state, see [ICS_STATE_CODES]; 30 for "Goa, Daman & Diu" in the 38th and
+#'   43rd rounds) and `state_name`. A state that was later split keeps its
+#'   name: Bihar before the 56th round includes Jharkhand.
 #' @export
 #' @examples
 #' ics_state_concordance()
@@ -197,12 +250,15 @@ ics_state_concordance <- function(round = NULL) {
   conc
 }
 
-#' Get NSS district crosswalk
+#' Get the HCES district list
 #'
-#' Map NSS region and district codes to district names.
+#' Map HCES state, NSS region and district codes to district names. This is
+#' the district list of HCES 2022-23 and 2023-24 (Appendix I of the HCES
+#' 2022-23 instructions, Vol I). Other rounds number districts in other
+#' ways; use [ics_districts()] for them.
 #'
-#' @return A tibble with columns: `state_code`, `nss_region_code`,
-#'   `hces_district_code`, `district_name`.
+#' @return A tibble with columns: `state_code`, `state_name`,
+#'   `nss_region_code`, `district_name`, `hces_district_code`.
 #' @export
 #' @examples
 #' ics_district_crosswalk()

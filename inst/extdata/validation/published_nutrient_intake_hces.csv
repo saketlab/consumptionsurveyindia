@@ -1,0 +1,25 @@
+source,page,nss_round,sector,per,nutrient,value,unit,verification
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2022-23,rural,per_capita,fat_g,59.7,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2022-23,rural,per_capita,kcal,2233.0,kcal/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2022-23,rural,per_capita,protein_g,61.9,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2022-23,urban,per_capita,fat_g,70.5,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2022-23,urban,per_capita,kcal,2250.0,kcal/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2022-23,urban,per_capita,protein_g,63.2,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2022-23,rural,per_consumer_unit,fat_g,64.4,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2022-23,rural,per_consumer_unit,kcal,2407.0,kcal/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2022-23,rural,per_consumer_unit,protein_g,66.7,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2022-23,urban,per_consumer_unit,fat_g,78.0,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2022-23,urban,per_consumer_unit,kcal,2488.0,kcal/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2022-23,urban,per_consumer_unit,protein_g,69.9,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2023-24,rural,per_capita,fat_g,60.4,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2023-24,rural,per_capita,kcal,2212.0,kcal/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2023-24,rural,per_capita,protein_g,61.8,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2023-24,urban,per_capita,fat_g,69.8,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2023-24,urban,per_capita,kcal,2240.0,kcal/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2023-24,urban,per_capita,protein_g,63.4,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2023-24,rural,per_consumer_unit,fat_g,65.1,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2023-24,rural,per_consumer_unit,kcal,2383.0,kcal/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2023-24,rural,per_consumer_unit,protein_g,66.6,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2023-24,urban,per_consumer_unit,fat_g,77.0,g/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2023-24,urban,per_consumer_unit,kcal,2472.0,kcal/day,engines:5/5
+"MoSPI press note, Nutritional Intake in India, 2 July 2025, Table 1",2,HCES-2023-24,urban,per_consumer_unit,protein_g,69.9,g/day,engines:5/5

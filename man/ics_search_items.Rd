@@ -4,17 +4,21 @@
 \alias{ics_search_items}
 \title{Search available food items}
 \usage{
-ics_search_items(keyword)
+ics_search_items(keyword, round = NULL)
 }
 \arguments{
 \item{keyword}{Search string.}
+
+\item{round}{Optional round name(s) to search in.}
 }
 \value{
-A tibble of matching items.
+A tibble of matching items, one row per round and code (see
+\code{\link[=ics_item_codes]{ics_item_codes()}}).
 }
 \description{
 Search available food items
 }
 \examples{
-ics_search_items("milk")
+ics_search_items("egg")
+ics_search_items("milk", round = "HCES-2022-23")
 }

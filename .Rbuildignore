@@ -1,0 +1,46 @@
+# Repo and editor state
+^\.github$
+^\.claude$
+^CLAUDE\.md$
+^\.gstack$
+^\.positai$
+^\.vscode$
+^\.idea$
+^\.ruff_cache$
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.Rhistory$
+^\.Renviron$
+^\.env
+^\.DS_Store$
+^Rplots\.pdf$
+
+# Notes and submission files
+^HCES_2022-23_vs_2023-24\.md$
+^PROMPT_.*\.md$
+^references\.bib$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^README\.Rmd$
+^LICENSE\.md$
+^revdep$
+
+# Build inputs and outputs
+^data-raw$
+^consumption_parquet$
+^district_proliferation_1951_2024\.csv$
+^.*\.duckdb$
+^.*\.tar\.gz$
+^.*\.Rcheck$
+
+# pkgdown
+^docs$
+^pkgdown$
+^_pkgdown\.yml$
+^vignettes/articles$
+
+# Tables used only by data-raw scripts
+^inst/extdata/concordance/districts$
+^inst/extdata/concordance/district_geojson_mapping\.csv$
+^inst/extdata/concordance/district_to_nfhs5\.csv$
+^inst/extdata/concordance/nss_to_nfhs5_crosswalk\.csv$

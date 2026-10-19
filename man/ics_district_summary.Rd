@@ -7,11 +7,14 @@
 ics_district_summary()
 }
 \value{
-A tibble with per-round district statistics.
+A tibble with per-round district statistics: \code{round},
+\code{round_year}, \code{n_districts}, \code{n_named}, \code{n_states},
+\code{recommended_geojson}.
 }
 \description{
-Shows how many districts exist per round, which GeoJSON boundary
-set best matches each round, and the name coverage rate.
+Shows how many districts exist per round, how many of them have a name
+(\code{\link[=ics_districts]{ics_districts()}}), and which GeoJSON boundary set best matches each
+round.
 }
 \examples{
 ics_district_summary()

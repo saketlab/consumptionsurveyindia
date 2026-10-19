@@ -79,12 +79,12 @@ rice |> knitr::kable(digits = 1, format.args = list(big.mark = ","))
 
 ```{r rice-plot}
 if (nrow(rice) > 0) {
-  ggplot(rice, aes(round_year, mean_value)) +
+  ggplot(rice, aes(round_year, value_per_capita)) +
     geom_line(linewidth = 1, colour = "#E69F00") +
     geom_point(size = 3, colour = "#E69F00") +
     labs(
       title = "Rice: Mean Expenditure Across Survey Rounds",
-      x = "Survey year", y = "Weighted mean expenditure (Rs.)"
+      x = "Survey year", y = "Rs per person per 30 days"
     ) +
     theme_minimal(base_size = 12)
 }
@@ -124,14 +124,14 @@ state_exp <- ics_consumption_by_state(con,
 if (nrow(state_exp) > 0) {
   state_exp |>
     filter(!is.na(state_name)) |>
-    arrange(desc(mean_value)) |>
+    arrange(desc(value_per_capita)) |>
     head(20) |>
-    ggplot(aes(reorder(state_name, mean_value), mean_value)) +
+    ggplot(aes(reorder(state_name, value_per_capita), value_per_capita)) +
     geom_col(fill = "#2171B5") +
     coord_flip() +
     labs(
-      title = "Mean Food Expenditure by State (HCES 2022-23)",
-      x = NULL, y = "Mean expenditure (Rs.)"
+      title = "Food Expenditure per Person by State (HCES 2022-23)",
+      x = NULL, y = "Rs per person per 30 days"
     ) +
     theme_minimal(base_size = 11)
 }

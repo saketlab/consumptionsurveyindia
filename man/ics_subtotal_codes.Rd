@@ -4,16 +4,21 @@
 \alias{ics_subtotal_codes}
 \title{Subtotal item codes to exclude from analysis}
 \usage{
-ics_subtotal_codes()
+ics_subtotal_codes(round = "HCES-2022-23")
+}
+\arguments{
+\item{round}{Round name. Default HCES 2022-23.}
 }
 \value{
 Character vector of subtotal item codes.
 }
 \description{
 Returns the item codes that represent sub-totals (e.g., 129 = cereals
-sub-total, 159 = pulses sub-total). These should be excluded when
-computing aggregates to avoid double-counting.
+sub-total). These should be excluded when computing aggregates to avoid
+double-counting. The codes differ by round: 189 is the edible oil
+sub-total in the 68th round but salt in the 66th.
 }
 \examples{
 ics_subtotal_codes()
+ics_subtotal_codes("66th-T1")
 }

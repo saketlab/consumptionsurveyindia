@@ -46,6 +46,17 @@ test_that("extraction maps codes, state names and weights", {
   expect_equal(out2$item_code, "061")
   expect_equal(out2$weight, 250)
   expect_equal(out2$district, 5L)
+
+  # 68th grams become kg, eggs (190) are counted, the cereal subtotal (129) goes
+  df3 <- transform(df2[c(1, 1, 1), ], Item_Code = c(101, 190, 129), Total_Consumption_Quantity = c(16000, 12, 16000))
+  out3 <- .extract_consumption(
+    df3, as.list(specs[specs$round == "68th-T1", ]), "f",
+    .read_concordance("item_name_concordance.csv")
+  )
+  expect_equal(out3$item_code, c("101", "190"))
+  expect_equal(out3$quantity, c(16, 12))
+  expect_equal(out3$food_group, c("Cereals", "Egg, Fish & Meat"))
+  expect_match(out3$item_name[2], "egg")
 })
 
 test_that("text sectors, composite keys and household joins are mapped", {

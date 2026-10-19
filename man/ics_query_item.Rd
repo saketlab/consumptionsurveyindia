@@ -24,10 +24,18 @@ ics_query_item(
 \item{by}{One of \code{"round"}, \code{"state"}, or \code{"sector"}.}
 }
 \value{
-A tibble with expenditure data.
+A tibble with \code{nss_round}, \code{round_year} (and \code{state_name} or
+\code{sector_label}; \code{item_name} and \code{food_group} for a code),
+\code{value_per_capita} (Rs per person per 30 days), \code{qty_per_capita}
+(quantity per person per 30 days, in each item's unit: pass a code to
+get one item), \code{pct_households} (weighted percent of households
+reporting the item), \code{total_value} and \code{n} (sample households
+reporting).
 }
 \description{
-Query consumption by specific item
+Per capita consumption of the items matching \code{item}, with survey weights:
+weighted sums over households divided by the weighted number of persons
+of all households of the group, as in the NSS reports.
 }
 \examples{
 con <- ics_connect(ics_example_dir())

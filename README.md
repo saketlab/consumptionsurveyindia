@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-`consumptionsurveyindia` provides access to India's National Sample Survey (NSS) Household Consumption Expenditure Surveys. This includes 26 surveys (28 datasets) from 1983 to 2023-24 and the package itelf has enable infrastrcture for 85 million unit-level records harmonized into a single Parquet file. Query food and non-food consumption by state, food group, sector, and round via DuckDB.
+`consumptionsurveyindia` provides access to India's National Sample Survey (NSS) Household Consumption Expenditure Surveys. It covers 26 surveys (28 datasets) from 1983 to 2023-24 and harmonizes their 83 million unit-level records into a single Parquet file. Query food and non-food consumption by state, food group, sector, and round via DuckDB.
 
 ## Installation
 
@@ -81,6 +81,10 @@ ics_consumption_by_food_group(con, by = "state")
 # Diet-disease linkage with healthsurveyindia
 ics_correlate_food_disease(con, health_df)
 
+# Per capita intake of energy, protein, fat, carbohydrate (NSS nutrition charts,
+# or IFCT 2017 with composition = "ifct", which needs the 'thali' package)
+ics_nutrient_intake(con, c("68th-T1", "HCES-2023-24"), composition = "nss")
+
 ics_disconnect(con)
 ```
 
@@ -90,6 +94,8 @@ ics_disconnect(con)
 
 
 - HCES 2022-23 introduced a three-visit design. Pre-2022 and post-2022 rounds are not directly comparable. The `era` parameter filters by methodology period.
+
+- Nutrient intake: `ics_nutrient_intake()` uses a crosswalk of every food item of every round to the NSS nutrition charts and to IFCT 2017 foods (`ics_ifct_crosswalk()`). With the NSS charts it reproduces the published "Nutritional Intake in India" estimates (`data-raw/validation/validate_nutrients.out`); see `data-raw/ifct_crosswalk/README.md` for the rules and the gaps of the IFCT composition.
 
 - Section 5.x uses 30-day recall; Sections 6.x/7.x use 7-day recall (normalized to monthly).
 

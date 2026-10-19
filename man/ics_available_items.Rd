@@ -12,7 +12,7 @@ ics_available_items(con, food_group = NULL)
 \item{food_group}{Optional filter to a specific food group.}
 }
 \value{
-A tibble with item_code, food_group, n_rounds, rounds.
+A tibble with item_code, item_name, food_group, n_rounds, rounds.
 }
 \description{
 List available food items across rounds

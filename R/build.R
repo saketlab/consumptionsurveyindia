@@ -229,8 +229,8 @@ ics_build <- function(raw_dir, data_dir, rounds = NULL, compression = "zstd") {
 }
 
 .require <- function(pkg) {
-  github <- pkg %in% c("mospiR", "nesstarR")
-  rlang::check_installed(pkg, reason = if (github) {
-    sprintf("(install with `remotes::install_github(\"saketkc/%s\")`)", pkg)
+  universe <- pkg %in% c("mospiR", "nesstarR")
+  rlang::check_installed(pkg, reason = if (universe) {
+    sprintf("(install with `install.packages(\"%s\", repos = \"https://saketlab.r-universe.dev\")`)", pkg)
   })
 }

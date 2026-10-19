@@ -21,7 +21,9 @@ ics_nova_classification <- function() {
 #' Query consumption by NOVA processing level
 #'
 #' Compute expenditure shares across the 4 NOVA processing levels
-#' by round, state, or sector.
+#' by round, state, or sector. The NOVA classes are keyed by HCES item
+#' codes, so only the HCES rounds (`era = "post2022"`) are classified; the
+#' item codes of older rounds mean other items.
 #'
 #' @param con A DBI connection from [ics_connect()].
 #' @param round Optional round filter.
@@ -46,7 +48,7 @@ ics_consumption_by_nova <- function(con,
     DBI::dbWriteTable(con, "nova_classification", nova, overwrite = TRUE)
   }
 
-  state_expr <- .state_name_case()
+  state_expr <- .state_name_case(con)
   where <- .build_where(round, era)
 
   group_extra <- switch(by,
@@ -71,7 +73,7 @@ ics_consumption_by_nova <- function(con,
              n.nova_group, n.nova_label,
              value, weight
       FROM consumption t
-      INNER JOIN nova_classification n ON n.item_code = t.item_code
+      INNER JOIN nova_classification n ON n.item_code = t.item_code AND t.era = 'post2022'
       WHERE value IS NOT NULL AND weight IS NOT NULL AND weight > 0
         %s
     ),

@@ -36,6 +36,21 @@ test_that("subtotal codes are correct", {
   expect_false("102" %in% codes) # Rice is not a subtotal
 })
 
+test_that("item codes are read per round", {
+  items <- ics_item_codes()
+  name <- function(r, code) items$item_name[items$round == r & items$item_code == code]
+  expect_match(name("56th", "190"), "potato")
+  expect_match(name("66th-T1", "190"), "vanaspati")
+  expect_match(name("68th-T1", "190"), "egg")
+  expect_equal(items$unit[items$round == "68th-T1" & items$item_code == "190"], "no.")
+  expect_false("189" %in% ics_subtotal_codes("66th-T1")) # salt
+  expect_true("189" %in% ics_subtotal_codes("68th-T1")) # edible oil sub-total
+  expect_false(anyDuplicated(items[c("round", "item_code")]) > 0)
+
+  df <- data.frame(nss_round = c("56th", "HCES-2022-23"), item_code = "190")
+  expect_equal(ics_map_food_groups(df)$food_group, c("Vegetables", "Egg, Fish & Meat"))
+})
+
 test_that("classify_items works", {
   result <- ics_classify_items(c("102", "003", "170"))
   expect_equal(nrow(result), 3)
@@ -72,4 +87,73 @@ test_that("state concordance loads", {
   conc <- ics_state_concordance()
   expect_s3_class(conc, "tbl_df")
   expect_true(nrow(conc) > 0)
+})
+
+test_that("state concordance covers every round with one name per code", {
+  conc <- ics_state_concordance()
+  expect_setequal(unique(conc$round), ics_rounds()$round)
+  expect_equal(anyDuplicated(conc[c("round", "original_code")]), 0L)
+  expect_false(anyNA(conc$state_name))
+  # harmonized codes are census codes, named as in ICS_STATE_CODES
+  other <- conc$state_name != "Goa, Daman & Diu"
+  expect_equal(conc$state_name[other], unname(ICS_STATE_CODES[as.character(conc$harmonized_code[other])]))
+})
+
+test_that("state codes are read with the round's scheme", {
+  name <- function(round, code) {
+    conc <- ics_state_concordance(round)
+    conc$state_name[conc$original_code == code]
+  }
+  # Code 2 is Andhra Pradesh in the 38th-56th rounds, Himachal Pradesh later
+  expect_equal(name("38th", 2), "Andhra Pradesh")
+  expect_equal(name("50th", 2), "Andhra Pradesh")
+  expect_equal(name("68th-T2", 2), "Himachal Pradesh")
+  expect_equal(name("HCES-2022-23", 2), "Himachal Pradesh")
+  # The four pre-census schemes
+  expect_equal(name("43rd", 7), "Himachal Pradesh")
+  expect_equal(name("43rd", 29), "Goa, Daman & Diu")
+  expect_equal(name("46th", 33), "Daman & Diu")
+  expect_equal(name("50th", 3), "Arunachal Pradesh")
+  expect_equal(name("50th", 25), "Uttar Pradesh")
+  expect_equal(name("56th", 34), "Jharkhand")
+  expect_equal(name("56th", 35), "Chhattisgarh")
+  expect_equal(name("56th", 36), "Uttarakhand")
+  # New states and the merged UT
+  expect_length(name("55th", 34), 0)
+  expect_length(name("68th-T2", 36), 0)
+  expect_equal(name("HCES-2023-24", 36), "Telangana")
+  expect_equal(name("HCES-2022-23", 25), "Dadra & Nagar Haveli & Daman & Diu")
+  expect_equal(name("68th-T2", 25), "Daman & Diu")
+})
+
+test_that("district names are looked up by round", {
+  d <- ics_districts()
+  expect_setequal(unique(d$round), c(
+    "45th", "51st", "52nd", "53rd", "54th", "55th", "56th", "57th", "58th",
+    "59th", "60th", "61st", "62nd", "63rd", "64th", "66th-T1", "66th-T2",
+    "68th-T1", "68th-T2", "HCES-2022-23", "HCES-2023-24"
+  ))
+  expect_false(anyNA(d$state_name))
+  expect_false(anyDuplicated(d[, c("round", "state", "district")]) > 0)
+  # nearly every code has a name; the rest are codes missing from the lists
+  expect_gt(mean(!is.na(d$district_name)), 0.995)
+  name <- function(round, state, district) {
+    x <- d[d$round == round & d$state_name == state & d$district == district, ]
+    x$district_name
+  }
+  # old district numbers to the 56th (and 58th), census 2001 from the 57th
+  expect_equal(name("55th", "Andhra Pradesh", 1), "Srikakulam")
+  expect_equal(name("58th", "Andhra Pradesh", 1), "Srikakulam")
+  expect_equal(name("57th", "Andhra Pradesh", 1), "Adilabad")
+  expect_equal(name("61st", "Andhra Pradesh", 11), "Srikakulam")
+  expect_equal(name("HCES-2022-23", "Jammu & Kashmir", 1), "Kupwara")
+  expect_equal(name("HCES-2023-24", "Telangana", 22), "Hyderabad")
+  expect_equal(name("68th-T1", "West Bengal", 17), "Kolkata")
+  expect_equal(name("64th", "West Bengal", 17), "Kolkata")
+  # the 56th round codes Jharkhand districts like Bihar's
+  expect_equal(name("56th", "Jharkhand", 38), "Ranchi")
+  expect_identical(ics_districts("61st"), d[d$round == "61st", ], ignore_attr = TRUE)
+  expect_error(ics_districts("99th"), "Unknown round")
+  s <- ics_district_summary()
+  expect_true(all(s$n_named <= s$n_districts))
 })

@@ -2,7 +2,7 @@
 % Please edit documentation in R/geography.R
 \name{ICS_STATE_CODES}
 \alias{ICS_STATE_CODES}
-\title{NSS state code mapping}
+\title{Census state codes}
 \format{
 A named character vector; names are state codes.
 }
@@ -10,10 +10,24 @@ A named character vector; names are state codes.
 ICS_STATE_CODES
 }
 \description{
-Named character vector mapping 2-digit NSS state codes to state names.
-Covers all states and union territories as of 2024. Codes follow
-the NSS coding scheme used across consumer expenditure surveys.
+Named character vector mapping census 2011 state codes to state names,
+with 36 Telangana, 37 Ladakh and 38 for the merged Dadra & Nagar Haveli
+and Daman & Diu. These are the \code{state} codes of the 57th to 68th rounds
+and, except 25, of HCES 2022-23 and 2023-24.
+}
+\details{
+NSS used other codes before the 57th round: alphabetical lists that
+changed in the 44th, 49th and 56th rounds (\code{state = 2} is Andhra Pradesh
+in the 38th-56th rounds, Himachal Pradesh from the 57th). HCES uses 25
+for the merged Dadra & Nagar Haveli and Daman & Diu. Do not use this
+vector to name the \code{state} column of \code{consumption}; use
+\code{\link[=ics_state_concordance]{ics_state_concordance()}}, keyed by round and code. The
+\code{harmonized_code} column of that table uses these
+codes.
 }
 \examples{
 ICS_STATE_CODES[c("27", "32")]
+}
+\seealso{
+\code{\link[=ics_state_concordance]{ics_state_concordance()}}
 }

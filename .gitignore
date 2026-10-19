@@ -1,33 +1,40 @@
-# Built data (1.3 GB+; rebuild with ics_download() / ics_build() / ics_harmonize())
 consumption_parquet/
+*.parquet
+!inst/extdata/sample/consumption.parquet
 *.duckdb
 *.duckdb.wal
-
-# R
+*.zip
+*.rar
+*.pdf
+data-raw/nutrition_intake/work/
+data-raw/dataset_catalog.rds
+inst/extdata/concordance/districts/
+inst/extdata/concordance/district_geojson_mapping.csv
+inst/extdata/concordance/district_to_nfhs5.csv
+inst/extdata/concordance/nss_to_nfhs5_crosswalk.csv
 .Rproj.user/
+*.Rproj
 .Rhistory
+.Rapp.history
 .RData
 .Ruserdata
-Rplots.pdf
 *.tar.gz
 *.Rcheck/
 inst/doc/
-
-# pkgdown
+revdep/
+CRAN-SUBMISSION
 docs/
-
-# Secrets (MOSPI_KEY lives in ~/.Renviron)
 .Renviron
 .env
 .env.*
-
-# Python (data-raw/validation)
 __pycache__/
 *.pyc
-
-# Local Claude Code state
-.claude/logs/
-.claude/settings.local.json
-
-# OS
+.ruff_cache/
+.claude/
+.gstack/
+.positai/
+.vscode/
+.idea/
+PROMPT_*.md
+references.bib
 .DS_Store

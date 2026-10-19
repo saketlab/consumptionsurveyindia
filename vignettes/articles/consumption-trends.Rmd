@@ -106,7 +106,7 @@ ggplot(cereals_meat, aes(x = round_year, y = spending_share, colour = food_group
 ## State-Level Consumption Patterns (HCES 2022-23)
 
 The HCES 2022-23 round has 36 states and 13.7 million item records.
-The plot shows the mean food expenditure for each state.
+The plot shows food expenditure per person per month in each state.
 
 ```{r state-level}
 state_exp <- ics_consumption_by_state(con, round = "HCES-2022-23", min_obs = 100)
@@ -114,16 +114,16 @@ state_exp <- ics_consumption_by_state(con, round = "HCES-2022-23", min_obs = 100
 if (nrow(state_exp) > 0) {
   state_exp |>
     filter(!is.na(state_name)) |>
-    arrange(desc(mean_value)) |>
+    arrange(desc(value_per_capita)) |>
     head(20) |>
-    ggplot(aes(x = reorder(state_name, mean_value), y = mean_value)) +
+    ggplot(aes(x = reorder(state_name, value_per_capita), y = value_per_capita)) +
     geom_col(fill = "#2171B5") +
     coord_flip() +
     labs(
-      title = "Mean Food Expenditure by State (HCES 2022-23)",
-      subtitle = "Survey-weighted mean per item record (Rs.)",
+      title = "Food Expenditure per Person by State (HCES 2022-23)",
+      subtitle = "Rs per person per 30 days, survey-weighted",
       x = NULL,
-      y = "Mean expenditure (Rs.)"
+      y = "Rs per person per 30 days"
     ) +
     theme_minimal(base_size = 11)
 }
@@ -199,14 +199,14 @@ mustard_oil <- ics_query_item(con, "mustard oil")
 items_combined <- bind_rows(rice, chicken, milk_liquid, mustard_oil)
 
 if (nrow(items_combined) > 0) {
-  ggplot(items_combined, aes(x = round_year, y = mean_value, colour = item)) +
+  ggplot(items_combined, aes(x = round_year, y = value_per_capita, colour = item)) +
     geom_line(linewidth = 1) +
     geom_point(size = 2.5) +
     labs(
       title = "Expenditure Trends for Specific Food Items",
-      subtitle = "Survey-weighted mean expenditure (Rs.) per item record",
+      subtitle = "Rs per person per 30 days, survey-weighted",
       x = "Survey year",
-      y = "Mean expenditure (Rs.)",
+      y = "Rs per person per 30 days",
       colour = "Item"
     ) +
     theme_minimal(base_size = 11)
@@ -220,16 +220,16 @@ rice_by_state <- ics_query_item(con, "rice", round = "HCES-2022-23", by = "state
 if (nrow(rice_by_state) > 0) {
   rice_by_state |>
     filter(!is.na(state_name), n >= 100) |>
-    arrange(desc(mean_value)) |>
+    arrange(desc(value_per_capita)) |>
     head(15) |>
-    ggplot(aes(x = reorder(state_name, mean_value), y = mean_value)) +
+    ggplot(aes(x = reorder(state_name, value_per_capita), y = value_per_capita)) +
     geom_col(fill = "#E69F00") +
     coord_flip() +
     labs(
       title = "Rice Expenditure by State (HCES 2022-23)",
-      subtitle = "Survey-weighted mean (Rs.), top 15 states",
+      subtitle = "Rs per person per 30 days, top 15 states",
       x = NULL,
-      y = "Mean expenditure (Rs.)"
+      y = "Rs per person per 30 days"
     ) +
     theme_minimal(base_size = 11)
 }

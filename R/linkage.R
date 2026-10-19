@@ -38,7 +38,6 @@ ics_correlate_food_disease <- function(con,
                                        level = c("both", "group", "item"),
                                        min_states = 10L) {
   .check_con(con)
-  .ensure_catalogue_table(con)
   level <- match.arg(level)
 
   if (!disease %in% names(health_df)) {
@@ -81,21 +80,23 @@ ics_correlate_food_disease <- function(con,
 
   # --- Food ITEM correlations ---
   if (level %in% c("both", "item")) {
-    catalogue <- ics_item_catalogue()
-    catalogue <- catalogue[!is.na(catalogue$item_name), ]
-
-    state_expr <- .state_name_case()
+    state_expr <- .state_name_case(con)
     where <- .build_where(round = round)
 
+    # codes mean different items and states across rounds; key by name
     sql <- sprintf("
-      SELECT %s AS state_name, t.item_code,
-             SUM(value * weight) AS item_total
-      FROM consumption t
-      WHERE value IS NOT NULL AND weight IS NOT NULL AND weight > 0
-        AND state IS NOT NULL
-        %s
-      GROUP BY state, t.item_code
-    ", state_expr, where)
+      SELECT state_name, item, SUM(item_total) AS item_total
+      FROM (
+        SELECT %s AS state_name, item_name AS item,
+               SUM(value * weight) AS item_total
+        FROM consumption t
+        WHERE value IS NOT NULL AND weight IS NOT NULL AND weight > 0
+          AND state IS NOT NULL AND %s
+          %s
+        GROUP BY nss_round, state, item_name
+      )
+      GROUP BY state_name, item
+    ", state_expr, .food_rows(), where)
 
     item_totals <- DBI::dbGetQuery(con, sql) |> tibble::as_tibble()
 
@@ -107,21 +108,15 @@ ics_correlate_food_disease <- function(con,
     item_shares <- dplyr::left_join(item_totals, state_totals, by = "state_name") |>
       dplyr::mutate(share = .data$item_total / .data$state_total)
 
-    # Get item names
-    code_to_name <- stats::setNames(catalogue$item_name, catalogue$item_code)
-
-    for (code in unique(item_shares$item_code)) {
-      code_data <- item_shares |>
-        dplyr::filter(.data$item_code == code) |>
-        dplyr::select("state_name", "share")
+    by_item <- split(item_shares[c("state_name", "share")], item_shares$item)
+    for (item in names(by_item)) {
+      code_data <- by_item[[item]]
 
       merged <- dplyr::inner_join(code_data, health_df, by = "state_name")
       if (nrow(merged) >= min_states) {
         r <- stats::cor(merged$share, merged[[disease]], use = "complete.obs")
-        item_name <- code_to_name[code]
-        if (is.na(item_name)) item_name <- code
         results[[length(results) + 1]] <- tibble::tibble(
-          food = paste0(item_name, " (", code, ")"),
+          food = item,
           type = "item",
           correlation = r,
           n_states = sum(!is.na(merged$share) & !is.na(merged[[disease]]))

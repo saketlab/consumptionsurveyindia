@@ -21,13 +21,18 @@ ics_consumption_by_state(
 
 \item{by_food_group}{Logical; break down by food group.}
 
-\item{min_obs}{Minimum observations per group. Default 30.}
+\item{min_obs}{Minimum number of sample households reporting. Default 30.}
 }
 \value{
-A tibble.
+A tibble with \code{state_name}, \code{nss_round}, \code{round_year} (and
+\code{food_group}), \code{value_per_capita} (Rs per person per 30 days),
+\code{total_value} (weighted, Rs per 30 days) and \code{n} (sample households
+reporting).
 }
 \description{
-Consumption expenditure by state
+Food expenditure per person per 30 days by State: the weighted sum of the
+value of food over households, divided by the weighted number of persons
+of all households of the State (survey weights, as in the NSS reports).
 }
 \examples{
 con <- ics_connect(ics_example_dir())

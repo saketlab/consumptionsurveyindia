@@ -1,12 +1,23 @@
 # State codes and geographic grouping
 
-#' NSS state code mapping
+#' Census state codes
 #'
-#' Named character vector mapping 2-digit NSS state codes to state names.
-#' Covers all states and union territories as of 2024. Codes follow
-#' the NSS coding scheme used across consumer expenditure surveys.
+#' Named character vector mapping census 2011 state codes to state names,
+#' with 36 Telangana, 37 Ladakh and 38 for the merged Dadra & Nagar Haveli
+#' and Daman & Diu. These are the `state` codes of the 57th to 68th rounds
+#' and, except 25, of HCES 2022-23 and 2023-24.
+#'
+#' NSS used other codes before the 57th round: alphabetical lists that
+#' changed in the 44th, 49th and 56th rounds (`state = 2` is Andhra Pradesh
+#' in the 38th-56th rounds, Himachal Pradesh from the 57th). HCES uses 25
+#' for the merged Dadra & Nagar Haveli and Daman & Diu. Do not use this
+#' vector to name the `state` column of `consumption`; use
+#' [ics_state_concordance()], keyed by round and code. The
+#' `harmonized_code` column of that table uses these
+#' codes.
 #'
 #' @format A named character vector; names are state codes.
+#' @seealso [ics_state_concordance()]
 #' @export
 #' @examples
 #' ICS_STATE_CODES[c("27", "32")]
@@ -90,7 +101,8 @@ ics_by_district <- function(tbl) {
 
 #' Get LGD boundary geometry
 #'
-#' Download and cache state or district boundaries from bharatviz.org.
+#' Download and cache state or district boundaries from bharatviz
+#' (geo.bharatviz.org).
 #' Uses the Local Government Directory (LGD) boundaries.
 #'
 #' @param level One of `"state"` or `"district"`.
@@ -110,7 +122,7 @@ ics_get_boundaries <- function(level = c("state", "district")) {
     cli::cli_abort("Package {.pkg sf} is required. Install with {.code install.packages('sf')}.")
   }
 
-  bharatviz_base <- "https://bharatviz.org"
+  bharatviz_base <- "https://geo.bharatviz.org/geojsons/districts"
   geojson_url <- switch(level,
     state    = paste0(bharatviz_base, "/India_LGD_states.geojson"),
     district = paste0(bharatviz_base, "/India_LGD_districts.geojson")
@@ -186,50 +198,55 @@ ics_attach_geometry <- function(df, level = c("state", "district")) {
 #' List districts for a survey round
 #'
 #' Returns all districts present in a given survey round, with state
-#' names and district names (where available from the DDI XML metadata).
+#' names and district names. Both are looked up by round and code: state
+#' names follow the round's state codes ([ics_state_concordance()]), and
+#' district names come from the district code list that the round's codes
+#' follow (NSS lists of regions and their composition, sub-stratum tables
+#' and the 68th district code list), because NSS renumbered districts
+#' between rounds. District names are spelled as printed in that list. A
+#' code that is not in the list has `NA` as its name.
 #'
 #' @param round Survey round name (e.g., `"HCES-2022-23"`, `"61st"`).
 #'   If `NULL`, returns all rounds.
-#' @return A tibble with columns: `round`, `round_year`, `state`,
-#'   `state_name`, `district`, `district_name`.
+#' @return A data frame with columns: `round`, `round_year`, `state`,
+#'   `state_name`, `district`, `district_name`, `source` (the list and
+#'   page that gives the name).
 #' @export
 #' @examples
 #' # Districts in HCES 2022-23
-#' ics_districts("HCES-2022-23")
-#' # All rounds
-#' ics_districts()
+#' head(ics_districts("HCES-2022-23"))
+#' # District 1 of Andhra Pradesh: Srikakulam in the 55th, Adilabad in the 61st
+#' d <- ics_districts()
+#' d[d$state_name == "Andhra Pradesh" & d$district == 1 &
+#'   d$round %in% c("55th", "61st"), c("round", "district_name")]
 ics_districts <- function(round = NULL) {
+  if (!is.null(round)) .validate_round(round)
   codes <- .read_concordance("district_codes_by_round.csv")
-
-  # District names come from the DDI XML; lookup key is state-district
   district_names <- .read_concordance("district_names.csv")
-  district_names <- district_names[!is.na(district_names$district_name), ]
-  name_lookup <- stats::setNames(
-    district_names$district_name,
-    paste(district_names$state_code, district_names$district_code, sep = "-")
-  )
-
-  codes$district_name <- unname(name_lookup[paste(codes$state, codes$district, sep = "-")])
-
+  key <- function(x) paste(x$round, x$state, x$district, sep = "|")
+  i <- match(key(codes), key(district_names))
+  codes$district_name <- district_names$district_name[i]
+  codes$source <- district_names$source[i]
   if (!is.null(round)) {
-    codes <- codes[codes$round == round, ]
+    codes <- codes[codes$round %in% round, ]
   }
-
+  rownames(codes) <- NULL
   codes
 }
 
 #' Summary of district coverage across rounds
 #'
-#' Shows how many districts exist per round, which GeoJSON boundary
-#' set best matches each round, and the name coverage rate.
+#' Shows how many districts exist per round, how many of them have a name
+#' ([ics_districts()]), and which GeoJSON boundary set best matches each
+#' round.
 #'
-#' @return A tibble with per-round district statistics.
+#' @return A tibble with per-round district statistics: `round`,
+#'   `round_year`, `n_districts`, `n_named`, `n_states`,
+#'   `recommended_geojson`.
 #' @export
 #' @examples
 #' ics_district_summary()
 ics_district_summary <- function() {
-  codes <- .read_concordance("district_codes_by_round.csv")
-
   # Recommended GeoJSON per round year
   geojson_map <- function(year) {
     if (year <= 1995) {
@@ -245,20 +262,18 @@ ics_district_summary <- function() {
     }
   }
 
-  # Load names for coverage check
-  districts_df <- ics_districts()
-
-  codes |>
+  ics_districts() |>
     dplyr::group_by(.data$round, .data$round_year) |>
     dplyr::summarise(
       n_districts = dplyr::n(),
+      n_named = sum(!is.na(.data$district_name)),
       n_states = dplyr::n_distinct(.data$state, na.rm = TRUE),
       .groups = "drop"
     ) |>
     dplyr::mutate(
       recommended_geojson = vapply(.data$round_year, geojson_map, character(1))
     ) |>
-    dplyr::arrange(.data$round_year) |>
+    dplyr::arrange(.data$round_year, .data$round) |>
     tibble::as_tibble()
 }
 

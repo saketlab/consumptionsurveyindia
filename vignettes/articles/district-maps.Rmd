@@ -51,11 +51,11 @@ if (nrow(state_exp) > 0 && requireNamespace("sf", quietly = TRUE)) {
   )
   if (!is.null(geo_state)) {
     ggplot(geo_state) +
-      geom_sf(aes(fill = mean_value), colour = "white", linewidth = 0.2) +
+      geom_sf(aes(fill = value_per_capita), colour = "white", linewidth = 0.2) +
       scale_fill_viridis_c(option = "C", labels = scales::comma_format()) +
       labs(
-        title = "Mean Food Expenditure by State (HCES 2022-23)",
-        fill = "Mean value (Rs.)"
+        title = "Food Expenditure per Person by State (HCES 2022-23)",
+        fill = "Rs per person"
       ) +
       theme_void(base_size = 11) +
       theme(legend.position = "right")
@@ -145,12 +145,12 @@ if (nrow(rice_state) > 0 && requireNamespace("sf", quietly = TRUE)) {
   )
   if (!is.null(geo_rice)) {
     ggplot(geo_rice) +
-      geom_sf(aes(fill = mean_value), colour = "white", linewidth = 0.2) +
+      geom_sf(aes(fill = value_per_capita), colour = "white", linewidth = 0.2) +
       scale_fill_viridis_c(option = "D", labels = scales::comma_format()) +
       labs(
         title = "Rice Expenditure by State (HCES 2022-23)",
-        subtitle = "Survey-weighted mean (Rs.)",
-        fill = "Mean (Rs.)"
+        subtitle = "Rs per person per 30 days, survey-weighted",
+        fill = "Rs per person"
       ) +
       theme_void(base_size = 11)
   }

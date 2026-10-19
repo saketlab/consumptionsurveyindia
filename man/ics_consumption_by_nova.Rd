@@ -25,7 +25,9 @@ A tibble with NOVA group expenditure shares.
 }
 \description{
 Compute expenditure shares across the 4 NOVA processing levels
-by round, state, or sector.
+by round, state, or sector. The NOVA classes are keyed by HCES item
+codes, so only the HCES rounds (\code{era = "post2022"}) are classified; the
+item codes of older rounds mean other items.
 }
 \examples{
 con <- ics_connect(ics_example_dir())

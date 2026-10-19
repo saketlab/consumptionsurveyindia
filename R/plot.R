@@ -84,7 +84,7 @@ ics_plot_trends <- function(by_group,
 #' if (requireNamespace("sf", quietly = TRUE)) {
 #'   con <- ics_connect(ics_example_dir())
 #'   by_state <- ics_consumption_by_state(con, round = "HCES-2022-23", min_obs = 1)
-#'   ics_plot_map(by_state, "mean_value")
+#'   ics_plot_map(by_state, "value_per_capita")
 #'   ics_disconnect(con)
 #' }
 #' }

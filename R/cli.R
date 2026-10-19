@@ -109,7 +109,7 @@ ics_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
 
   cli::cli_h1("NSS consumption expenditure surveys")
   cli::cat_line(cli::style_bold(row(names(cols))))
-  cli::cat_line(cli::col_grey(strrep("─", sum(widths) + 2 * (length(widths) - 1))))
+  cli::cat_line(cli::col_grey(strrep("\u2500", sum(widths) + 2 * (length(widths) - 1))))
   for (i in seq_len(nrow(st))) cli::cat_line(row(lapply(cols, `[`, i)))
   cli::cat_line()
   cli::cli_text(

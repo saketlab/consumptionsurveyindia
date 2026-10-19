@@ -22,9 +22,11 @@ column names to one schema, and write \code{consumption.parquet} to
 \details{
 The per-round column mappings are in
 \code{system.file("extdata", "concordance", "harmonize_specs.csv", package = "consumptionsurveyindia")}.
-The 57th to 62nd rounds store item names, not codes; their food group
-comes from the regex patterns in \code{item_name_concordance.csv}. Subtotal
-rows of these rounds are removed.
+Item codes differ by round. Numeric codes get \code{item_name} and
+\code{food_group} from the round's own list (\code{\link[=ics_item_codes]{ics_item_codes()}}); the 57th to
+62nd rounds store item names, not codes, and get their food group from the
+regex patterns in \code{item_name_concordance.csv}. Subtotal rows of every
+round are removed.
 
 Output columns follow these rules:
 \itemize{
@@ -34,6 +36,9 @@ multiplier divided by the round's \code{weight_divisor}.
 sections 6-7, the MMRP schedules of 66th-T2 and 68th-T2, and the Type 2
 households of the 51st-54th rounds) are multiplied by 30/7.
 \code{recall_days} keeps the original period (7 or 30).
+\item \code{quantity} is in the \code{unit} of \code{\link[=ics_item_codes]{ics_item_codes()}}; its
+\code{quantity_factor} rescales source units (38th and 66th counts, 68th
+grams and ml).
 \item \code{hh_size} comes from the round's household table.
 \item \code{hhid} is unique within a round. Keys built from several columns are
 joined with "_".

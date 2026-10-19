@@ -17,10 +17,14 @@ The input data frame with additional columns.
 \description{
 Adds \code{item_name}, \code{food_group}, \code{section}, and \code{recall_days} columns
 to a data frame containing an \code{item_code} column. Also flags subtotal
-rows.
+rows. Codes are looked up in each row's round (\code{\link[=ics_item_codes]{ics_item_codes()}}), read
+from an \code{nss_round} column, or HCES 2022-23 without one; \code{section} and
+\code{recall_days} are \code{NA} outside HCES.
 }
 \examples{
 df <- data.frame(item_code = c("102", "003", "170", "129"))
 ics_map_food_groups(df)
 ics_map_food_groups(df, exclude_subtotals = FALSE)
+# 190 is potato in the 56th round, eggs in HCES
+ics_map_food_groups(data.frame(nss_round = c("56th", "HCES-2022-23"), item_code = "190"))
 }

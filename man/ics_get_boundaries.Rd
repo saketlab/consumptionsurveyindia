@@ -14,7 +14,8 @@ An \code{sf} object with state_name, district_name, and geometry, or
 \code{NULL} (with a message) if the boundaries cannot be downloaded.
 }
 \description{
-Download and cache state or district boundaries from bharatviz.org.
+Download and cache state or district boundaries from bharatviz
+(geo.bharatviz.org).
 Uses the Local Government Directory (LGD) boundaries.
 }
 \examples{

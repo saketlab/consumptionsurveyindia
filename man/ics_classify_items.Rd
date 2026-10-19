@@ -14,8 +14,9 @@ A tibble with columns: \code{item_code}, \code{item_name}, \code{category},
 \code{section}, \code{recall_days}.
 }
 \description{
-Map item codes to their Level-1 food group category using the
-\code{\link[=ics_item_catalogue]{ics_item_catalogue()}}. This is a lookup-based classification,
+Map HCES 2022-23 item codes to their Level-1 food group category using
+the \code{\link[=ics_item_catalogue]{ics_item_catalogue()}}. Codes of other rounds mean other items; use
+\code{\link[=ics_item_codes]{ics_item_codes()}} for them. This is a lookup-based classification,
 NOT numeric-range-based, because HCES item codes are organized by
 questionnaire section, not by food group.
 }

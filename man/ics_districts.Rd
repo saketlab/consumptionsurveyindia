@@ -11,16 +11,25 @@ ics_districts(round = NULL)
 If \code{NULL}, returns all rounds.}
 }
 \value{
-A tibble with columns: \code{round}, \code{round_year}, \code{state},
-\code{state_name}, \code{district}, \code{district_name}.
+A data frame with columns: \code{round}, \code{round_year}, \code{state},
+\code{state_name}, \code{district}, \code{district_name}, \code{source} (the list and
+page that gives the name).
 }
 \description{
 Returns all districts present in a given survey round, with state
-names and district names (where available from the DDI XML metadata).
+names and district names. Both are looked up by round and code: state
+names follow the round's state codes (\code{\link[=ics_state_concordance]{ics_state_concordance()}}), and
+district names come from the district code list that the round's codes
+follow (NSS lists of regions and their composition, sub-stratum tables
+and the 68th district code list), because NSS renumbered districts
+between rounds. District names are spelled as printed in that list. A
+code that is not in the list has \code{NA} as its name.
 }
 \examples{
 # Districts in HCES 2022-23
-ics_districts("HCES-2022-23")
-# All rounds
-ics_districts()
+head(ics_districts("HCES-2022-23"))
+# District 1 of Andhra Pradesh: Srikakulam in the 55th, Adilabad in the 61st
+d <- ics_districts()
+d[d$state_name == "Andhra Pradesh" & d$district == 1 &
+  d$round \%in\% c("55th", "61st"), c("round", "district_name")]
 }

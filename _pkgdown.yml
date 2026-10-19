@@ -47,7 +47,14 @@ reference:
       - starts_with("")
       - -has_keyword("internal")
 
+authors:
+  Saket Choudhary:
+    href: https://github.com/saketkc
+
 footer:
   structure:
     left: developed_by
     right: built_with
+  components:
+    developed_by: "Developed by [Saket Lab](https://saketlab.org)"
+    built_with: "Built with [pkgdown](https://pkgdown.r-lib.org/)"

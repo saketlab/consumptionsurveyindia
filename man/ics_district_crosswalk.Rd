@@ -2,16 +2,19 @@
 % Please edit documentation in R/concordance.R
 \name{ics_district_crosswalk}
 \alias{ics_district_crosswalk}
-\title{Get NSS district crosswalk}
+\title{Get the HCES district list}
 \usage{
 ics_district_crosswalk()
 }
 \value{
-A tibble with columns: \code{state_code}, \code{nss_region_code},
-\code{hces_district_code}, \code{district_name}.
+A tibble with columns: \code{state_code}, \code{state_name},
+\code{nss_region_code}, \code{district_name}, \code{hces_district_code}.
 }
 \description{
-Map NSS region and district codes to district names.
+Map HCES state, NSS region and district codes to district names. This is
+the district list of HCES 2022-23 and 2023-24 (Appendix I of the HCES
+2022-23 instructions, Vol I). Other rounds number districts in other
+ways; use \code{\link[=ics_districts]{ics_districts()}} for them.
 }
 \examples{
 ics_district_crosswalk()

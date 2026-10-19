@@ -1,0 +1,35 @@
+The R code in consumptionsurveyindia is copyright Saket Choudhary and released
+under the MIT licence (see LICENSE). The data are not the package author's work.
+
+Included with the package
+-------------------------
+
+The sample in inst/extdata/sample is a subset of the unit-level records of the
+NSS 68th round (Schedule Type 2) and HCES 2022-23, published by the National
+Statistics Office, Ministry of Statistics and Programme Implementation (MoSPI),
+Government of India, at https://microdata.gov.in.
+
+The item, state and district code lists, the district names, the HCES item
+catalogue and the NSS nutrition charts in inst/extdata/concordance and
+inst/extdata/nutrition are transcribed from the survey schedules,
+instructions, reports and data documentation of the NSS consumer expenditure
+surveys and HCES, published by MoSPI. The published estimates in
+inst/extdata/validation are from the NSS reports "Nutritional Intake in India"
+(Reports 405, 471, 513, 540 and 560) and the MoSPI press note "Nutritional
+Intake in India" (2025).
+
+The food composition values used for composition = "ifct" are from:
+
+  Longvah, T., Ananthan, R., Bhaskarachary, K. and Venkaiah, K. (2017).
+  Indian Food Composition Tables. National Institute of Nutrition, Indian
+  Council of Medical Research, Hyderabad.
+
+The mapping of survey items to these foods, to food groups and to NOVA
+classes is the package author's.
+
+Downloaded on first use
+-----------------------
+
+ics_download() fetches the survey microdata from https://microdata.gov.in,
+subject to the MoSPI terms of use. ics_get_boundaries() fetches state and
+district boundaries from https://geo.bharatviz.org.
