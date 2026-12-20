@@ -63,5 +63,5 @@ footer:
     left: developed_by
     right: built_with
   components:
-    developed_by: "Developed by [Saket Lab](https://saketlab.org)"
+    developed_by: "Developed by [Saket Choudhary](https://saketlab.org)"
     built_with: "Built with [pkgdown](https://pkgdown.r-lib.org/)"

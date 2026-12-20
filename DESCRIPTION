@@ -2,7 +2,7 @@ Package: consumptionsurveyindia
 Title: India NSS Household Consumption Expenditure Survey Microdata Interface
 Version: 0.1.0
 Authors@R:
-    person("Saket", "Choudhary", , "saketc@iitb.ac.in", role = c("aut", "cre", "cph"),
+    person("Saket", "Choudhary", , "saketc@iitb.ac.in", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-5202-7633"))
 Description: Tools to harmonize, query, and visualize unit-level microdata from
     India's National Sample Survey (NSS) Household Consumption Expenditure

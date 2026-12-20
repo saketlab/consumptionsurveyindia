@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.svg}{options: style='float: right' alt='logo' width='120'}}
 
-Tools to harmonize, query, and visualize unit-level microdata from India's National Sample Survey (NSS) Household Consumption Expenditure Surveys (26 surveys, 1983 to 2023-24), distributed by the Ministry of Statistics and Programme Implementation at \url{https://microdata.gov.in}. Survey rounds are harmonized into a common 'Parquet' schema and queried lazily through 'DuckDB', with bundled concordances for food items, food groups, NOVA processing classes, states, and districts. Per capita food quantities and intake of energy, protein, fat and carbohydrate are estimated with survey weights, using the nutrition charts of the NSS reports or the Indian Food Composition Tables 2017 (Longvah et al. 2017, \url{https://www.nin.res.in/ebooks/IFCT2017.pdf}).
+Tools to harmonize, query, and visualize unit-level microdata from India's National Sample Survey (NSS) Household Consumption Expenditure Surveys (26 surveys, 1983 to 2023-24), distributed by the Ministry of Statistics and Programme Implementation at \url{https://microdata.gov.in}.
 }
 \seealso{
 Useful links:
@@ -20,11 +20,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Saket Choudhary \email{saketc@iitb.ac.in} (\href{https://orcid.org/0000-0001-5202-7633}{ORCID}) [copyright holder]
+\strong{Maintainer}: Saket Choudhary \email{saketc@iitb.ac.in} (\href{https://orcid.org/0000-0001-5202-7633}{ORCID})
 
 Authors:
 \itemize{
-  \item Saket Choudhary \email{saketc@iitb.ac.in} (\href{https://orcid.org/0000-0001-5202-7633}{ORCID}) [copyright holder]
+  \item Saket Choudhary \email{saketc@iitb.ac.in} (\href{https://orcid.org/0000-0001-5202-7633}{ORCID})
 }
 
 }
