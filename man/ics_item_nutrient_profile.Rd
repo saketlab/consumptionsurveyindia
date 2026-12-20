@@ -45,7 +45,7 @@ A tibble with columns \code{round}, \code{item_code}, \code{item_name}, \code{fo
 \description{
 Looks up matching food items in \code{\link[=ics_ifct_crosswalk]{ics_ifct_crosswalk()}} and returns a tidy
 long nutrient profile across one or all IFCT 2017 tables (using
-\code{thali::nutrient_profile()}).
+\code{nutrient_profile()} of the optional 'thali' package, which is not public yet).
 }
 \details{
 \itemize{
@@ -68,12 +68,13 @@ when \code{"edible_oils"} is included.
 }
 }
 \examples{
-if (requireNamespace("thali", quietly = TRUE)) {
-  ics_item_nutrient_profile(
-    item = c("rice", "arhar"),
-    round = "HCES-2023-24",
-    tables = c("proximate", "minerals")
-  )
+\dontrun{
+# needs the 'thali' package, which is not public yet
+ics_item_nutrient_profile(
+  item = c("rice", "arhar"),
+  round = "HCES-2023-24",
+  tables = c("proximate", "minerals")
+)
 }
 }
 \seealso{

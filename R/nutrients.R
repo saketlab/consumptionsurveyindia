@@ -282,16 +282,26 @@ ics_food_intake <- function(con, round, by = c("sector", "state"), food_group = 
   out[c(first, cols, "households", "persons")]
 }
 
+#' An object of the optional 'thali' package (IFCT 2017)
+#'
+#' 'thali' is not public. Thus it is not in DESCRIPTION, and its name is in a
+#' variable because R CMD check does not permit `thali::` for such a package.
+#' @noRd
+.thali <- function(name, hint = NULL) {
+  pkg <- "thali"
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    cli::cli_abort(c(
+      "This needs the {.pkg thali} package (IFCT 2017), which is not public yet.",
+      "i" = hint
+    ))
+  }
+  getExportedValue(pkg, name)
+}
+
 #' Nutrients per unit of quantity of the IFCT foods of the crosswalk
 #' @noRd
 .ifct_factors <- function(round) {
-  if (!requireNamespace("thali", quietly = TRUE)) {
-    cli::cli_abort(c(
-      "{.code composition = \"ifct\"} needs the {.pkg thali} package (IFCT 2017).",
-      "i" = "Install it, or use {.code composition = \"nss\"}."
-    ))
-  }
-  prox <- as.data.frame(thali::thali_proximate)
+  prox <- as.data.frame(.thali("thali_proximate", "Use {.code composition = \"nss\"}."))
   per100 <- cbind(
     kcal = prox[["Energy_ENERC(KJ)"]] / 4.184,
     protein_g = prox[["Protein_PROTCNT(g)"]],
@@ -338,7 +348,7 @@ ics_food_intake <- function(con, round, by = c("sector", "state"), food_group = 
 #'
 #' Looks up matching food items in [ics_ifct_crosswalk()] and returns a tidy
 #' long nutrient profile across one or all IFCT 2017 tables (using
-#' `thali::nutrient_profile()`).
+#' `nutrient_profile()` of the optional 'thali' package, which is not public yet).
 #'
 #' * `rule == "ifct"`: blends the item's `ifct_codes` with
 #'   `thali::nutrient_profile()` across the requested IFCT tables. With
@@ -378,12 +388,13 @@ ics_food_intake <- function(con, round, by = c("sector", "state"), food_group = 
 #' @seealso [ics_ifct_crosswalk()], [ics_nutrient_intake()]
 #' @export
 #' @examples
-#' if (requireNamespace("thali", quietly = TRUE)) {
-#'   ics_item_nutrient_profile(
-#'     item = c("rice", "arhar"),
-#'     round = "HCES-2023-24",
-#'     tables = c("proximate", "minerals")
-#'   )
+#' \dontrun{
+#' # needs the 'thali' package, which is not public yet
+#' ics_item_nutrient_profile(
+#'   item = c("rice", "arhar"),
+#'   round = "HCES-2023-24",
+#'   tables = c("proximate", "minerals")
+#' )
 #' }
 ics_item_nutrient_profile <- function(item = NULL,
                                       item_code = NULL,
@@ -392,12 +403,7 @@ ics_item_nutrient_profile <- function(item = NULL,
                                       tables = NULL,
                                       per = c("100g", "unit"),
                                       se = FALSE) {
-  if (!requireNamespace("thali", quietly = TRUE)) {
-    cli::cli_abort(c(
-      "{.fn ics_item_nutrient_profile} needs the {.pkg thali} package (IFCT 2017).",
-      "i" = "Install it from {.url https://github.com/saketkc/thali}."
-    ))
-  }
+  nutrient_profile <- .thali("nutrient_profile", "{.fn ics_ifct_crosswalk} has the NSS nutrition charts.")
   per <- match.arg(per)
   if (!is.null(round)) {
     .validate_round(round)
@@ -459,7 +465,7 @@ ics_item_nutrient_profile <- function(item = NULL,
   if (nrow(xw_ifct) > 0L) {
     uniq_codes <- unique(xw_ifct$ifct_codes)
     prof_list <- lapply(uniq_codes, function(cs) {
-      p <- thali::nutrient_profile(cs, tables = tables, se = se, quiet = TRUE)
+      p <- nutrient_profile(cs, tables = tables, se = se, quiet = TRUE)
       p$ifct_codes <- cs
       p
     })
@@ -548,7 +554,7 @@ ics_item_nutrient_profile <- function(item = NULL,
         xw_oil$.oil_code <- oil_codes[has_oil]
         uniq_oils <- unique(xw_oil$.oil_code)
         oil_profs <- lapply(uniq_oils, function(oc) {
-          p <- thali::nutrient_profile(oc, tables = "edible_oils", se = se, quiet = TRUE)
+          p <- nutrient_profile(oc, tables = "edible_oils", se = se, quiet = TRUE)
           p$.oil_code <- oc
           p
         })

@@ -61,7 +61,7 @@ test_that("composition = 'ifct' uses IFCT 2017 from thali", {
   expect_true(all(x$fibre_g > 0 & x$pct_kcal_ifct > 0 & x$pct_kcal_ifct < 100))
   f <- consumptionsurveyindia:::.ifct_factors("68th-T1")
   rice <- f[f$item_code == "101" & f$sector == "rural", ]
-  p <- as.data.frame(thali::thali_proximate)
+  p <- as.data.frame(consumptionsurveyindia:::.thali("thali_proximate"))
   kcal <- p[["Energy_ENERC(KJ)"]][p[["Food code"]] %in% c("A014", "A015")] / 4.184
   expect_equal(rice$kcal, 1000 * mean(kcal) / 100) # per kg, edible fraction 1
 })
@@ -155,4 +155,12 @@ test_that("ics_item_nutrient_profile returns multi-table thali profiles and hand
   expect_true("zero" %in% v_p$source)
   expect_true(all(is.na(v_p$value[v_p$rule == "value"])))
   expect_true(all(v_p$value[v_p$rule == "zero"] == 0))
+})
+
+test_that("the IFCT functions give a clear error without thali", {
+  skip_if(requireNamespace("thali", quietly = TRUE), "thali is installed")
+  con <- ics_connect(ics_example_dir())
+  on.exit(ics_disconnect(con))
+  expect_error(ics_nutrient_intake(con, "68th-T2", composition = "ifct"), "thali")
+  expect_error(ics_item_nutrient_profile("rice"), "thali")
 })

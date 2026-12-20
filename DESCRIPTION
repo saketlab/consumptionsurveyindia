@@ -47,7 +47,6 @@ Suggests:
     sf,
     survey,
     testthat (>= 3.0.0),
-    thali,
     withr
 Config/testthat/edition: 3
 Additional_repositories: https://saketlab.r-universe.dev

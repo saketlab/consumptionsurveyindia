@@ -95,7 +95,7 @@ ics_consumption_by_food_group(con, by = "state")
 ics_correlate_food_disease(con, health_df)
 
 # Per capita intake of energy, protein, fat, carbohydrate (NSS nutrition charts,
-# or IFCT 2017 with composition = "ifct", which needs the 'thali' package)
+# or IFCT 2017 with composition = "ifct", which needs the 'thali' package, not public yet)
 ics_nutrient_intake(con, c("68th-T1", "HCES-2023-24"), composition = "nss")
 
 ics_disconnect(con)
