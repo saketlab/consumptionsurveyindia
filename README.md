@@ -1,4 +1,4 @@
-# consumptionsurveyindia
+# consumptionsurveyindia <img src="man/figures/logo.png" align="right" height="139" alt="consumptionsurveyindia logo" />
 
 <!-- badges: start -->
 [![pkgdown](https://img.shields.io/badge/docs-consumptionsurveyindia.saketlab.org-blue)](https://consumptionsurveyindia.saketlab.org)
