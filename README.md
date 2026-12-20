@@ -10,8 +10,8 @@
 ## Installation
 
 ```r
-# install.packages("remotes")
-remotes::install_github("saketlab/consumptionsurveyindia")
+# install.packages("pak")
+pak::pak("saketlab/consumptionsurveyindia")
 ```
 
 ## Data setup
@@ -27,16 +27,29 @@ ics_build("~/data/consumption_raw", "~/data/consumption_parquet")
 ics_harmonize("~/data/consumption_parquet")       # -> consumption.parquet
 ```
 
-The same steps are available from the shell. Link the `ics` command into your `PATH` once:
+The same steps are available from the shell. Install the `ics` command one time from R. The directory must be on your `PATH`:
+
+```r
+consumptionsurveyindia::ics_install_cli("~/.local/bin")
+```
 
 ```bash
-ln -s "$(Rscript -e 'cat(system.file("bin/ics", package = "consumptionsurveyindia"))')" ~/.local/bin/ics
-
 ics list                        # every round and its local status
 ics download 68th-T1 68th-T2    # some rounds; no rounds means all
 ics build
 ics harmonize
 ics get                         # download + build + harmonize
+```
+
+You can also search and estimate from the shell:
+
+```bash
+ics indicators protein                          # list or search the indicators
+ics items brinjl --fuzzy                        # search the food items
+ics estimate energy_kcal --round HCES-2023-24 --by state --sort asc --top 10
+ics estimate item_households --item rice        # one item across the rounds
+ics estimate nova_share --by sector --out nova.csv
+ics help
 ```
 
 `ics` uses `~/data/consumption_raw` and `~/data/consumption_parquet`. Change them with `--raw` and `--data`, or with the `ICS_RAW_DIR` and `ICS_DATA_DIR` environment variables.
@@ -90,8 +103,7 @@ ics_disconnect(con)
 
 ## Core concepts
 
-- All 18 rounds are unified into a single `consumption` table with consistent columns (`state`, `sector`, `item_code`, `food_group`, `value`, `quantity`, `weight`). Item codes are linked to a bundled catalogue with food group classifications.
-
+- All rounds are unified into a single `consumption` table with consistent columns (`state`, `sector`, `item_code`, `food_group`, `value`, `quantity`, `weight`). Item codes are linked to a bundled catalogue with food group classifications.
 
 - HCES 2022-23 introduced a three-visit design. Pre-2022 and post-2022 rounds are not directly comparable. The `era` parameter filters by methodology period.
 
@@ -99,3 +111,6 @@ ics_disconnect(con)
 
 - Section 5.x uses 30-day recall; Sections 6.x/7.x use 7-day recall (normalized to monthly).
 
+## Other surveys
+
+[bharatverse](https://bharatverse.saketlab.org) joins this package with the National Family Health Surveys, the Longitudinal Ageing Study in India and the education survey, and tells you which indicators are comparable.

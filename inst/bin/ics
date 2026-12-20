@@ -1,3 +1,5 @@
 #!/usr/bin/env Rscript
-# NSS consumption expenditure survey data. Run `ics help`.
-consumptionsurveyindia::ics_cli()
+# Command-line interface for the consumptionsurveyindia package.
+# To put it on your PATH, run in R: consumptionsurveyindia::ics_install_cli("~/.local/bin")
+
+quit(save = "no", status = consumptionsurveyindia::ics_cli())

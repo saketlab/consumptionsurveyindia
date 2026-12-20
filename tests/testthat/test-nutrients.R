@@ -100,3 +100,59 @@ test_that("ics_food_intake gives grams per capita per day", {
   s <- ics_food_intake(con, "HCES-2022-23", by = "state")
   expect_true(all(c("state", "state_name") %in% names(s)))
 })
+
+test_that("ics_item_nutrient_profile returns multi-table thali profiles and handles non-IFCT rules", {
+  skip_if_not_installed("thali")
+
+  # IFCT blend item (rice = A015:0.5;A014:0.5) across multiple tables
+  p100 <- ics_item_nutrient_profile(
+    round = "HCES-2023-24", food_key = "rice",
+    tables = c("proximate", "minerals", "amino_acids"), per = "100g", se = TRUE
+  )
+  expect_s3_class(p100, "tbl_df")
+  expect_true(all(c("proximate", "minerals", "amino_acids") %in% p100$table))
+  expect_true("se" %in% names(p100))
+  expect_true(all(p100$source == "IFCT 2017"))
+
+  # per = "unit" scales per-100g tables by grams_per_unit * edible_fraction / 100
+  # but keeps amino_acids in g per 100 g protein
+  punit <- ics_item_nutrient_profile(
+    round = "HCES-2023-24", food_key = "rice",
+    tables = c("proximate", "amino_acids"), per = "unit"
+  )
+  rice_100 <- p100[p100$item_code == punit$item_code[[1L]], ]
+  rice_u <- punit[punit$item_code == punit$item_code[[1L]], ]
+  # rice unit is kg (1000 g, edible_fraction 1 -> x10)
+  expect_equal(
+    rice_u$value[rice_u$nutrient == "Protein_PROTCNT(g)"],
+    rice_100$value[rice_100$nutrient == "Protein_PROTCNT(g)"] * 10,
+    tolerance = 1e-8
+  )
+  expect_equal(
+    rice_u$value[rice_u$nutrient == "Lysine_LYS(g)"],
+    rice_100$value[rice_100$nutrient == "Lysine_LYS(g)"],
+    tolerance = 1e-8
+  )
+
+  # Edible oil / ghee gets both NSS chart macros and IFCT edible_oils fatty acids
+  oil_p <- ics_item_nutrient_profile(
+    round = "HCES-2023-24", food_key = "ghee",
+    tables = c("proximate", "edible_oils"), per = "100g"
+  )
+  expect_true(all(c("NSS chart", "IFCT 2017 (edible oils)") %in% oil_p$source))
+  expect_true("Total_SFA(%)" %in% oil_p$nutrient)
+
+  # Readable item name search works directly
+  by_word <- ics_item_nutrient_profile("mustard oil",
+    round = "HCES-2023-24",
+    tables = c("proximate", "edible_oils")
+  )
+  expect_true(all(c("NSS chart", "IFCT 2017 (edible oils)") %in% by_word$source))
+
+  # Value-only and zero items handled cleanly
+  v_p <- ics_item_nutrient_profile(round = "HCES-2023-24", food_key = c("biscuits", "salt"))
+  expect_true("NSS value (per rupee)" %in% v_p$source)
+  expect_true("zero" %in% v_p$source)
+  expect_true(all(is.na(v_p$value[v_p$rule == "value"])))
+  expect_true(all(v_p$value[v_p$rule == "zero"] == 0))
+})

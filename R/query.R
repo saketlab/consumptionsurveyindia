@@ -272,8 +272,7 @@ ics_query_item <- function(con,
     code_padded <- formatC(as.integer(item), width = 3, flag = "0")
     item_where <- sprintf("t.item_code = '%s'", code_padded)
   } else {
-    pat <- .sql_str(paste0("%", item_lower, "%"))
-    item_where <- sprintf("LOWER(item_name) LIKE %s", pat)
+    item_where <- sprintf("contains(LOWER(item_name), %s)", .sql_str(item_lower))
   }
   name_col <- if (is_code) ", ANY_VALUE(it.item_name) AS item_name, ANY_VALUE(it.food_group) AS food_group" else ""
 
@@ -387,7 +386,7 @@ ics_expenditure_shares <- function(con, era = "all") {
 .build_where <- function(round = NULL, era = "all") {
   clauses <- character(0)
   if (!is.null(round)) {
-    clauses <- c(clauses, sprintf("AND nss_round = '%s'", gsub("'", "''", round)))
+    clauses <- c(clauses, sprintf("AND nss_round IN (%s)", paste(.sql_str(round), collapse = ", ")))
   }
   if (era != "all") {
     clauses <- c(clauses, sprintf("AND era = '%s'", gsub("'", "''", era)))

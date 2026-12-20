@@ -307,6 +307,7 @@ ics_food_intake <- function(con, round, by = c("sector", "state"), food_group = 
     p <- strsplit(strsplit(s, ";", fixed = TRUE)[[1]], ":", fixed = TRUE)
     code <- vapply(p, `[`, "", 1)
     w <- as.numeric(vapply(p, `[`, "", 2))
+    w <- w / sum(w)
     colSums(per100[code, , drop = FALSE] * w)
   }, numeric(5)))
   v <- v * xw$grams_per_unit * xw$edible_fraction / 100
@@ -315,4 +316,286 @@ ics_food_intake <- function(con, round, by = c("sector", "state"), food_group = 
     v, source = paste("IFCT 2017", xw$ifct_codes), row.names = NULL
   )
   rbind(cbind(one[1:2], sector = "rural", one[-(1:2)]), cbind(one[1:2], sector = "urban", one[-(1:2)]))
+}
+
+# Match specific oil/fat item names to IFCT Table 12 (edible_oils) codes
+.match_oil_ifct_code <- function(item_name, food_key) {
+  nm <- tolower(trimws(as.character(item_name)))
+  fk <- tolower(trimws(as.character(food_key)))
+  out <- rep(NA_character_, length(nm))
+  out[fk == "ghee"] <- "T013"
+  out[fk == "vanaspati" & grepl("vanaspati", nm, fixed = TRUE)] <- "T014"
+  is_oil <- fk == "edible_oil"
+  out[is_oil & grepl("coco?a?nut", nm)] <- "T001"
+  out[is_oil & grepl("gingelly|til\\b", nm)] <- "T004"
+  out[is_oil & grepl("ground\\s*nut", nm)] <- "T005"
+  out[is_oil & grepl("mustard", nm)] <- "T006"
+  out[is_oil & grepl("\\bpalm\\b", nm)] <- "T007"
+  out
+}
+
+#' Multi-table nutrient profile for NSS/HCES food items via thali
+#'
+#' Looks up matching food items in [ics_ifct_crosswalk()] and returns a tidy
+#' long nutrient profile across one or all IFCT 2017 tables (using
+#' `thali::nutrient_profile()`).
+#'
+#' * `rule == "ifct"`: blends the item's `ifct_codes` with
+#'   `thali::nutrient_profile()` across the requested IFCT tables. With
+#'   `per = "unit"`, per-100 g edible tables are scaled by
+#'   `grams_per_unit * edible_fraction / 100`; `"amino_acids"` (g per 100 g
+#'   protein) and `"edible_oils"` (% of total fatty acids) keep their basis.
+#' * `rule == "nss_chart"`: returns `kcal`, `protein_g`, `fat_g`, and `carb_g`
+#'   from the NSS nutrition chart (`source = "NSS chart"`). With `per = "100g"`,
+#'   only items with weight/volume units (`kg`, `g`, `litre`) are scaled;
+#'   count/serving items return `NA`. Specific edible oils, ghee, and vanaspati
+#'   also attach their IFCT 2017 fatty-acid composition (`table = "edible_oils"`)
+#'   when `"edible_oils"` is included.
+#' * `rule == "value"`: recorded by rupees only; returns one row per item with
+#'   `source = "NSS value (per rupee)"` and `value = NA`.
+#' * `rule == "zero"`: returns one row per item with `source = "zero"` and
+#'   `value = 0`.
+#' * `rule == "excluded"`: non-food rows are dropped with a message.
+#'
+#' @param item Optional character vector of readable food names or keywords
+#'   matched case-insensitively against `item_name` and `food_key` (e.g.
+#'   `"rice"`, `"mustard oil"`, `"biscuit"`), or exact `item_code`.
+#' @param item_code Optional character (or numeric) vector of NSS/HCES item
+#'   codes to filter to (e.g. `"101"`).
+#' @param round Optional character vector of survey rounds (see [ics_rounds()]).
+#' @param food_key Optional character vector of canonical `food_key` values from
+#'   [ics_ifct_crosswalk()] (e.g. `"rice"`, `"arhar"`, `"ghee"`).
+#' @param tables Optional character vector of `thali` table names (e.g.
+#'   `c("proximate", "minerals", "amino_acids")`). `NULL` (default) includes all
+#'   available IFCT tables.
+#' @param per `"100g"` (default, per 100 g edible portion for per-100 g tables)
+#'   or `"unit"` (per survey quantity unit, adjusted by `edible_fraction`).
+#' @param se If `TRUE`, include a propagated `se` column from
+#'   `thali::nutrient_profile()`. Default `FALSE`.
+#' @return A tibble with columns `round`, `item_code`, `item_name`, `food_key`,
+#'   `rule`, `ifct_codes`, `flag`, `source`, `table`, `nutrient`, `unit`,
+#'   `value`, `se` (when `se = TRUE`), and `weight_covered`.
+#' @seealso [ics_ifct_crosswalk()], [ics_nutrient_intake()]
+#' @export
+#' @examples
+#' if (requireNamespace("thali", quietly = TRUE)) {
+#'   ics_item_nutrient_profile(
+#'     item = c("rice", "arhar"),
+#'     round = "HCES-2023-24",
+#'     tables = c("proximate", "minerals")
+#'   )
+#' }
+ics_item_nutrient_profile <- function(item = NULL,
+                                      item_code = NULL,
+                                      round = NULL,
+                                      food_key = NULL,
+                                      tables = NULL,
+                                      per = c("100g", "unit"),
+                                      se = FALSE) {
+  if (!requireNamespace("thali", quietly = TRUE)) {
+    cli::cli_abort(c(
+      "{.fn ics_item_nutrient_profile} needs the {.pkg thali} package (IFCT 2017).",
+      "i" = "Install it from {.url https://github.com/saketkc/thali}."
+    ))
+  }
+  per <- match.arg(per)
+  if (!is.null(round)) {
+    .validate_round(round)
+  }
+
+  xw <- ics_ifct_crosswalk("crosswalk")
+  if (!is.null(round)) {
+    xw <- xw[xw$round %in% round, , drop = FALSE]
+  }
+  if (!is.null(item)) {
+    queries <- trimws(as.character(item))
+    queries <- queries[!is.na(queries) & nzchar(queries)]
+    keep <- rep(FALSE, nrow(xw))
+    nm_lc <- tolower(xw$item_name)
+    fk_lc <- tolower(xw$food_key)
+    for (q in queries) {
+      q_lc <- tolower(q)
+      keep <- keep |
+        (!is.na(xw$item_code) & xw$item_code == q) |
+        (!is.na(fk_lc) & fk_lc == q_lc) |
+        (!is.na(nm_lc) & grepl(q_lc, nm_lc, fixed = TRUE))
+    }
+    xw <- xw[keep, , drop = FALSE]
+  }
+  if (!is.null(item_code)) {
+    xw <- xw[xw$item_code %in% as.character(item_code), , drop = FALSE]
+  }
+  if (!is.null(food_key)) {
+    xw <- xw[xw$food_key %in% food_key, , drop = FALSE]
+  }
+
+  empty_out <- function() {
+    out <- tibble::tibble(
+      round = character(), item_code = character(), item_name = character(),
+      food_key = character(), rule = character(), ifct_codes = character(),
+      flag = character(), source = character(), table = character(),
+      nutrient = character(), unit = character(), value = numeric()
+    )
+    if (isTRUE(se)) out$se <- numeric()
+    out$weight_covered <- numeric()
+    out
+  }
+
+  n_excl <- sum(xw$rule == "excluded", na.rm = TRUE)
+  if (n_excl > 0L) {
+    cli::cli_alert_info("Dropped {n_excl} non-food (excluded) row{?s}.")
+    xw <- xw[xw$rule != "excluded", , drop = FALSE]
+  }
+  if (nrow(xw) == 0L) {
+    cli::cli_warn("No food items matched the requested filters.")
+    return(empty_out())
+  }
+
+  parts <- list()
+  id_cols <- c("round", "item_code", "item_name", "food_key", "rule", "ifct_codes", "flag")
+
+  # 1. IFCT-mapped rows: compute each distinct blend once, then join back
+  xw_ifct <- xw[xw$rule == "ifct" & !is.na(xw$ifct_codes), , drop = FALSE]
+  if (nrow(xw_ifct) > 0L) {
+    uniq_codes <- unique(xw_ifct$ifct_codes)
+    prof_list <- lapply(uniq_codes, function(cs) {
+      p <- thali::nutrient_profile(cs, tables = tables, se = se, quiet = TRUE)
+      p$ifct_codes <- cs
+      p
+    })
+    prof_all <- dplyr::bind_rows(prof_list)
+    if (nrow(prof_all) > 0L) {
+      joined <- dplyr::inner_join(
+        xw_ifct[, c(id_cols, "grams_per_unit", "edible_fraction"), drop = FALSE],
+        prof_all,
+        by = "ifct_codes",
+        relationship = "many-to-many"
+      )
+      if (per == "unit") {
+        scale_mask <- joined$basis == "per 100 g edible portion"
+        fac <- joined$grams_per_unit * joined$edible_fraction / 100
+        joined$value[scale_mask] <- joined$value[scale_mask] * fac[scale_mask]
+        if (isTRUE(se)) {
+          joined$se[scale_mask] <- joined$se[scale_mask] * fac[scale_mask]
+        }
+      }
+      joined$source <- "IFCT 2017"
+      keep_cols <- c(
+        id_cols, "source", "table", "nutrient", "unit", "value",
+        if (isTRUE(se)) "se", "weight_covered"
+      )
+      parts[[length(parts) + 1L]] <- joined[, keep_cols, drop = FALSE]
+    }
+  }
+
+  # 2. NSS chart rows (+ IFCT edible_oils fatty acids where oil code matches)
+  xw_nss <- xw[xw$rule == "nss_chart", , drop = FALSE]
+  if (nrow(xw_nss) > 0L) {
+    want_prox <- is.null(tables) || "proximate" %in% tables
+    want_oils <- is.null(tables) || "edible_oils" %in% tables
+
+    if (want_prox) {
+      fac <- ics_ifct_crosswalk("factors")
+      fac <- fac[fac$composition == "ifct" & fac$sector == "rural", , drop = FALSE]
+      m <- dplyr::left_join(
+        xw_nss[, c(id_cols, "unit"), drop = FALSE],
+        fac[, c("round", "item_code", "kcal", "protein_g", "fat_g", "carb_g"), drop = FALSE],
+        by = c("round", "item_code")
+      )
+      unit_grams <- c(kg = 1000, g = 1, litre = 1000)[m$unit]
+      scale_fac <- if (per == "100g") 100 / unit_grams else rep(1, nrow(m))
+      n_unscalable <- if (per == "100g") sum(is.na(scale_fac)) else 0L
+      if (n_unscalable > 0L) {
+        cli::cli_alert_info(
+          "{n_unscalable} NSS chart item{?s} use non-weight units (e.g. cups/meals); per-100 g values are {.code NA}. Use {.code per = \"unit\"} for per-unit chart values."
+        )
+      }
+
+      chart_map <- list(
+        c("kcal", "Energy(kcal)", "kcal"),
+        c("protein_g", "Protein(g)", "g"),
+        c("fat_g", "Fat(g)", "g"),
+        c("carb_g", "Carbohydrate(g)", "g")
+      )
+      nss_rows <- lapply(chart_map, function(spec) {
+        raw_v <- suppressWarnings(as.numeric(m[[spec[[1L]]]]))
+        tbl <- tibble::tibble(
+          round          = m$round,
+          item_code      = m$item_code,
+          item_name      = m$item_name,
+          food_key       = m$food_key,
+          rule           = m$rule,
+          ifct_codes     = m$ifct_codes,
+          flag           = m$flag,
+          source         = "NSS chart",
+          table          = "proximate",
+          nutrient       = spec[[2L]],
+          unit           = spec[[3L]],
+          value          = raw_v * scale_fac
+        )
+        if (isTRUE(se)) tbl$se <- NA_real_
+        tbl$weight_covered <- NA_real_
+        tbl
+      })
+      parts[[length(parts) + 1L]] <- dplyr::bind_rows(nss_rows)
+    }
+
+    if (want_oils) {
+      oil_codes <- .match_oil_ifct_code(xw_nss$item_name, xw_nss$food_key)
+      has_oil <- !is.na(oil_codes)
+      if (any(has_oil)) {
+        xw_oil <- xw_nss[has_oil, id_cols, drop = FALSE]
+        xw_oil$.oil_code <- oil_codes[has_oil]
+        uniq_oils <- unique(xw_oil$.oil_code)
+        oil_profs <- lapply(uniq_oils, function(oc) {
+          p <- thali::nutrient_profile(oc, tables = "edible_oils", se = se, quiet = TRUE)
+          p$.oil_code <- oc
+          p
+        })
+        oil_joined <- dplyr::inner_join(
+          xw_oil, dplyr::bind_rows(oil_profs),
+          by = ".oil_code", relationship = "many-to-many"
+        )
+        oil_joined$source <- "IFCT 2017 (edible oils)"
+        keep_cols <- c(
+          id_cols, "source", "table", "nutrient", "unit", "value",
+          if (isTRUE(se)) "se", "weight_covered"
+        )
+        parts[[length(parts) + 1L]] <- oil_joined[, keep_cols, drop = FALSE]
+      }
+    }
+  }
+
+  # 3. Value-only rows (recorded in rupees)
+  xw_val <- xw[xw$rule == "value", id_cols, drop = FALSE]
+  if (nrow(xw_val) > 0L) {
+    v_tbl <- xw_val
+    v_tbl$source <- "NSS value (per rupee)"
+    v_tbl$table <- NA_character_
+    v_tbl$nutrient <- NA_character_
+    v_tbl$unit <- NA_character_
+    v_tbl$value <- NA_real_
+    if (isTRUE(se)) v_tbl$se <- NA_real_
+    v_tbl$weight_covered <- NA_real_
+    parts[[length(parts) + 1L]] <- v_tbl
+  }
+
+  # 4. Zero-nutrient rows (salt, tea leaf, water)
+  xw_zero <- xw[xw$rule == "zero", id_cols, drop = FALSE]
+  if (nrow(xw_zero) > 0L) {
+    z_tbl <- xw_zero
+    z_tbl$source <- "zero"
+    z_tbl$table <- NA_character_
+    z_tbl$nutrient <- NA_character_
+    z_tbl$unit <- NA_character_
+    z_tbl$value <- 0
+    if (isTRUE(se)) z_tbl$se <- NA_real_
+    z_tbl$weight_covered <- NA_real_
+    parts[[length(parts) + 1L]] <- z_tbl
+  }
+
+  if (length(parts) == 0L) {
+    return(empty_out())
+  }
+  tibble::as_tibble(dplyr::bind_rows(parts))
 }

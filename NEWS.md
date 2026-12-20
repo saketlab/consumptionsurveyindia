@@ -1,5 +1,10 @@
 # consumptionsurveyindia 0.1.0
 
+* The `ics` command-line tool also lists and searches indicators and food items
+  and calculates estimates (`ics indicators`, `ics items`, `ics estimate`), with
+  export to CSV, TSV, JSON, Parquet or DuckDB. New `ics_install_cli()` puts `ics`
+  on the `PATH`. New `ics_indicators()` is the catalogue of indicators.
+
 * New `ics_nutrient_intake()`: per capita intake per day of energy, protein,
   fat, carbohydrate and fibre by round and sector (or State), with
   `composition = "nss"` (the NSS nutrition charts) or `"ifct"` (Indian Food

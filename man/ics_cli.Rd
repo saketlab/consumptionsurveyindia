@@ -10,28 +10,36 @@ ics_cli(args = commandArgs(trailingOnly = TRUE))
 \item{args}{Character vector of command-line arguments.}
 }
 \value{
-Invisibly, the result of the command.
+Exit status (\code{0L} on success, \code{1L} on error), invisibly.
 }
 \description{
-Entry point of the \code{ics} command-line tool in
-\code{system.file("bin", "ics", package = "consumptionsurveyindia")}.
-Link it into your \code{PATH}, or run it with \code{Rscript}:
+Runs the \code{ics} command-line tool from R. To type \code{ics} in a terminal, use
+\code{\link[=ics_install_cli]{ics_install_cli()}} one time. For the full list of commands and options,
+use \verb{ics help}:
 }
 \details{
-\if{html}{\out{<div class="sourceCode">}}\preformatted{ics list                       # rounds and their local status
-ics download 68th-T1 68th-T2   # raw files from microdata.gov.in
-ics build                      # raw files -> per-table Parquet
-ics harmonize                  # -> consumption.parquet
-ics get                        # download + build + harmonize
+\if{html}{\out{<div class="sourceCode sh">}}\preformatted{ics indicators protein          # list or search the indicators
+ics items milk                  # list or search the food items
+ics list                        # rounds and their local status
+ics download 68th-T1 68th-T2    # raw files from microdata.gov.in
+ics build                       # raw files -> per-table Parquet
+ics harmonize                   # -> consumption.parquet
+ics get                         # download + build + harmonize
+ics estimate energy_kcal --by state --sort asc --top 5
 }\if{html}{\out{</div>}}
 
-Rounds are positional arguments (space- or comma-separated); no rounds
-means all rounds. Directories come from \code{--raw} and \code{--data}, else the
-environment variables \code{ICS_RAW_DIR} and \code{ICS_DATA_DIR}, else
-\verb{~/data/consumption_raw} and \verb{~/data/consumption_parquet}.
-\code{download} and \code{get} need \code{MOSPI_KEY} (see \code{\link[=ics_download]{ics_download()}}).
+Rounds are positional arguments (space- or comma-separated) of \code{list},
+\code{download}, \code{build} and \code{get}; no rounds means all rounds. Directories come
+from \code{--raw} and \code{--data}, else the environment variables \code{ICS_RAW_DIR} and
+\code{ICS_DATA_DIR}, else \verb{~/data/consumption_raw} and
+\verb{~/data/consumption_parquet}. \code{download} and \code{get} need \code{MOSPI_KEY} (see
+\code{\link[=ics_download]{ics_download()}}).
 }
 \examples{
 ics_cli("help")
+ics_cli(c("indicators", "protein"))
 ics_cli(c("list", "--data", ics_example_dir()))
+}
+\seealso{
+\code{\link[=ics_install_cli]{ics_install_cli()}}, \code{\link[=ics_indicators]{ics_indicators()}}
 }

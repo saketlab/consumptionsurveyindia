@@ -51,7 +51,7 @@ ics_download <- function(raw_dir, rounds = NULL,
     }
   }
   if (length(failed) > 0) {
-    cli::cli_warn("Download failed for {.val {failed}}. Run again to retry.")
+    cli::cli_warn("Download failed for {.val {failed}}. Run again to retry.", class = "ics_download_failed")
   }
   invisible(raw_dir)
 }

@@ -5,7 +5,7 @@ template:
   light-switch: true
   preset: default
   bslib:
-    primary: "#c07828"
+    primary: "#1476DC"
     secondary: "#6b7689"
     body-bg: "#f8f7f9"
     body-color: "#171923"
@@ -16,6 +16,10 @@ template:
     base_font: {google: "Albert Sans"}
     heading_font: {google: "Albert Sans"}
     code_font: {google: "JetBrains Mono"}
+  opengraph:
+    image:
+      src: logo.png
+      alt: "consumptionsurveyindia R package hex logo"
   includes:
     in_header: |
       <script>
@@ -29,7 +33,10 @@ template:
       </script>
 
 home:
-  title: "consumptionsurveyindia"
+  title: "consumptionsurveyindia - NSS Consumption Expenditure Microdata for R"
+  links:
+  - text: Compare with other surveys (bharatverse)
+    href: https://bharatverse.saketlab.org
 
 navbar:
   structure:

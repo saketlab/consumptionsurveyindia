@@ -12,8 +12,9 @@
 #' `{round}_ds{nn}.parquet`; other tables as `{round}_{file name}.parquet`.
 #' Tables keep their source columns; the file name identifies the round.
 #'
-#' A round is skipped if `data_dir` already has Parquet files for it.
-#' Delete them to build the round again.
+#' A round is skipped if `data_dir` already has all its Parquet files.
+#' Delete them to build the round again. If a table of a round fails, the
+#' other tables stay, and the next call builds the round again.
 #'
 #' @param raw_dir Directory of raw downloads (`{raw_dir}/{idno}/`).
 #' @param data_dir Directory for the Parquet files. Created if it does not
@@ -44,17 +45,25 @@ ics_build <- function(raw_dir, data_dir, rounds = NULL, compression = "zstd") {
       next
     }
     n_built <- .built_tables(data_dir, round)
-    if (n_built > 0) {
+    if (n_built > 0 && !.is_incomplete(data_dir, round)) {
       cli::cli_alert_info("{round}: {n_built} table{?s} already built, skipping")
       next
     }
 
+    # The marker stays if the build fails or stops
+    marker <- .incomplete_marker(data_dir, round)
+    file.create(marker)
     cli::cli_h2("{round} ({info$period})")
     n <- tryCatch(.build_round(info, ds_dir, data_dir, compression), error = function(e) {
       cli::cli_alert_danger("{round}: {conditionMessage(e)}")
       0L
     })
-    if (n > 0) {
+    failed <- attr(n, "failed")
+    n <- as.integer(n)
+    if (length(failed)) {
+      cli::cli_alert_danger("{round}: {n} table{?s}, not built: {.file {failed}}")
+    } else if (n > 0) {
+      unlink(marker)
       cli::cli_alert_success("{round}: {n} table{?s}")
     } else {
       cli::cli_alert_danger("{round}: no tables built")
@@ -62,6 +71,10 @@ ics_build <- function(raw_dir, data_dir, rounds = NULL, compression = "zstd") {
   }
   invisible(data_dir)
 }
+
+.incomplete_marker <- function(data_dir, round) file.path(data_dir, paste0(".", round, ".incomplete"))
+
+.is_incomplete <- function(data_dir, round) file.exists(.incomplete_marker(data_dir, round))
 
 #' Readers for the non-Nesstar formats, tried in this order. An archive is
 #' read with the first format whose file extension it contains.
@@ -169,10 +182,12 @@ ics_build <- function(raw_dir, data_dir, rounds = NULL, compression = "zstd") {
   n
 }
 
-#' Unzip the table files of each archive to a temp dir and write each as Parquet
+#' Unzip the table files of each archive to a temp dir and write each as Parquet.
+#' The attribute `failed` of the result has the files that cannot be read
 #' @noRd
 .build_tables <- function(info, zips, inner, fmt, data_dir, compression) {
   n <- 0L
+  failed <- character()
   for (i in seq_along(zips)) {
     cli::cli_alert("Extracting {.file {basename(zips[i])}}")
     tmp <- tempfile("ics_extract_")
@@ -196,12 +211,16 @@ ics_build <- function(raw_dir, data_dir, rounds = NULL, compression = "zstd") {
         cli::cli_alert_danger("{basename(f)}: {conditionMessage(e)}")
         NULL
       })
-      if (is.null(df)) next
+      if (is.null(df)) {
+        failed <- c(failed, basename(f))
+        next
+      }
       .write_table(df, tbl, data_dir, compression)
       n <- n + 1L
     }
     unlink(tmp, recursive = TRUE)
   }
+  if (length(failed)) attr(n, "failed") <- failed
   n
 }
 

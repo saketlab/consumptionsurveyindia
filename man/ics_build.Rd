@@ -32,8 +32,9 @@ then CSV, SAS, SPSS and JSON zip archives. Nesstar tables are written as
 \verb{\{round\}_ds\{nn\}.parquet}; other tables as \verb{\{round\}_\{file name\}.parquet}.
 Tables keep their source columns; the file name identifies the round.
 
-A round is skipped if \code{data_dir} already has Parquet files for it.
-Delete them to build the round again.
+A round is skipped if \code{data_dir} already has all its Parquet files.
+Delete them to build the round again. If a table of a round fails, the
+other tables stay, and the next call builds the round again.
 }
 \examples{
 \dontrun{

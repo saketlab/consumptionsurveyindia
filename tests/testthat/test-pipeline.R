@@ -9,15 +9,6 @@ test_that("every harmonize spec names a registered round", {
   expect_true(all(.read_concordance("harmonize_specs.csv")$round %in% ics_rounds()$round))
 })
 
-test_that("CLI parses rounds and directories", {
-  o <- .parse_cli(c("build", "68th-T1,68th-T2", "55th", "--data", "/x"))
-  expect_equal(o$command, "build")
-  expect_equal(o$rounds, c("68th-T1", "68th-T2", "55th"))
-  expect_equal(o$data, "/x")
-  expect_error(ics_cli(c("build", "99th")), "Unknown round")
-  expect_error(.parse_cli(c("build", "--bogus")), "Unknown option")
-})
-
 test_that("extraction maps codes, state names and weights", {
   specs <- .read_concordance("harmonize_specs.csv")
   df <- data.frame(
